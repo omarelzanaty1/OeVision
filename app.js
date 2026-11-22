@@ -83,21 +83,21 @@ function workCore(cat, d) {
     const list = PROJ.filter(p => cat === "all" || p.category === cat);
     const tab = (k, a, e) => `<button class="${cat === k ? "on" : ""}" data-cat="${k}">${L(a, e)}</button>`;
     const body = projBody(list);
-    return `<div class="wrap"><h2>${esc(P(d.title) || L("الأعمال", "Work"))}</h2>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 20px">${esc(P(d.desc))}</p>` : ""}<div class="tabs">${tab("all", "الكل", "All")}${tab("graphic", "Graphic Design", "Graphic Design")}${tab("web", "Website Development", "Website Development")}</div>${body}</div>`;
+    return `<div class="wrap"><h1 class="pt">${esc(P(d.title) || L("الأعمال", "Work"))}</h1>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 20px">${esc(P(d.desc))}</p>` : ""}<div class="tabs">${tab("all", "الكل", "All")}${tab("graphic", "Graphic Design", "Graphic Design")}${tab("web", "Website Development", "Website Development")}</div>${body}</div>`;
   }
 function briefFlow(d) {
     const steps = `<div class="steps">${[0, 1, 2].map(i => `<i class="${i <= B.step ? "on" : ""}"></i>`).join("")}</div>`;
-    if (B.step === 0) return `<div class="wrap"><h2>${esc(P(d.title) || "Project Brief")}</h2>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 16px">${esc(P(d.desc))}</p>` : ""}${steps}<p class="mu" style="margin-bottom:20px">${L("اختر نوع الخدمة لنبدأ. سيُطلب منك تسجيل الدخول لإرسال الطلب.", "Choose a service to begin. You'll be asked to sign in to submit your request.")}</p><div class="grid">${Object.entries(SERVICES).map(([k, s]) => `<button class="card" data-svc="${k}" style="padding:28px;font:inherit;color:inherit;text-align:start;cursor:pointer"><b style="font-size:20px">${P(s)}</b></button>`).join("")}</div></div>`;
-    if (B.step === 3) return `<div class="wrap"><div class="panel" style="text-align:center;max-width:560px;margin:auto;padding:40px 24px"><div class="ok">✓</div><h2>${L("تم استلام طلبك بنجاح", "Your request was received")}</h2><p class="mu">${L("شكرًا لك! سأراجع تفاصيل مشروعك وأتواصل معك قريبًا. يمكنك متابعة حالة الطلب من حسابك.", "Thank you! I'll review your project details and get back to you soon. You can follow the request status in your account.")}</p>${B.warn ? `<p class="err">${esc(B.warn)}</p>` : ""}<div class="row" style="justify-content:center"><a class="btn" href="#/account">${L("طلباتي", "My requests")}</a><a class="btn gh" href="#/home">${L("الرئيسية", "Home")}</a></div></div></div>`;
+    if (B.step === 0) return `<div class="wrap"><h1 class="pt">${esc(P(d.title) || "Project Brief")}</h1>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 16px">${esc(P(d.desc))}</p>` : ""}${steps}<p class="mu" style="margin-bottom:20px">${L("اختر نوع الخدمة لنبدأ. سيُطلب منك تسجيل الدخول لإرسال الطلب.", "Choose a service to begin. You'll be asked to sign in to submit your request.")}</p><div class="grid">${Object.entries(SERVICES).map(([k, s]) => `<button class="card" data-svc="${k}" style="padding:28px;font:inherit;color:inherit;text-align:start;cursor:pointer"><b style="font-size:20px">${P(s)}</b></button>`).join("")}</div></div>`;
+    if (B.step === 3) return `<div class="wrap"><div class="panel" style="text-align:center;max-width:560px;margin:auto;padding:40px 24px"><div class="ok" aria-hidden="true">✓</div><h1 class="pt">${L("تم استلام طلبك بنجاح", "Your request was received")}</h1><p class="mu">${L("شكرًا لك! سأراجع تفاصيل مشروعك وأتواصل معك قريبًا. يمكنك متابعة حالة الطلب من حسابك.", "Thank you! I'll review your project details and get back to you soon. You can follow the request status in your account.")}</p>${B.warn ? `<p class="err">${esc(B.warn)}</p>` : ""}<div class="row" style="justify-content:center"><a class="btn" href="#/account">${L("طلباتي", "My requests")}</a><a class="btn gh" href="#/home">${L("الرئيسية", "Home")}</a></div></div></div>`;
     const svc = SERVICES[B.svc];
-    if (B.step === 1) return `<div class="wrap"><h2>${P(svc)}</h2>${steps}<form id="bf" novalidate>${svc.qs.map(f => field(f)).join("")}${B.err ? `<div class="err">${B.err}</div>` : ""}<div class="row"><button type="button" class="btn gh" data-act="back">${L("رجوع", "Back")}</button><button class="btn">${L("مراجعة الطلب", "Review")}</button></div></form></div>`;
+    if (B.step === 1) return `<div class="wrap"><h1 class="pt">${P(svc)}</h1>${steps}<form id="bf" novalidate>${svc.qs.map(f => field(f)).join("")}${B.err ? `<div class="err">${B.err}</div>` : ""}<div class="row"><button type="button" class="btn gh" data-act="back">${L("رجوع", "Back")}</button><button class="btn">${L("مراجعة الطلب", "Review")}</button></div></form></div>`;
     const sum = svc.qs.map(f => `<dt>${P(f)}</dt><dd>${esc(B.ans[f.id] || "—")}</dd>`).join("");
-    return `<div class="wrap"><h2>${L("مراجعة الطلب", "Review your request")}</h2>${steps}<div class="panel"><dl><dt>${L("الخدمة", "Service")}</dt><dd>${P(svc)}</dd>${sum}</dl>
+    return `<div class="wrap"><h1 class="pt">${L("مراجعة الطلب", "Review your request")}</h1>${steps}<div class="panel"><dl><dt>${L("الخدمة", "Service")}</dt><dd>${P(svc)}</dd>${sum}</dl>
     ${B.err ? `<div class="err">${esc(B.err)}</div>` : ""}<div class="row"><button class="btn gh" data-act="edit">${L("تعديل", "Edit")}</button><button class="btn" data-act="submit">${L("إرسال الطلب", "Submit request")}</button><a class="btn or" target="_blank" rel="noopener" href="${S.links.whatsapp}?text=${encodeURIComponent(waText(svc))}">${L("إرسال الملخص عبر WhatsApp", "Send summary via WhatsApp")}</a></div></div></div>`;
   }
 function contactCore(d) {
     const items = SEC.socialLinks(G());
-    return `<div class="wrap"><h2>${esc(P(d.title) || L("تواصل معي", "Contact"))}</h2>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 20px">${esc(P(d.desc))}</p>` : ""}${SEC.socHtml(items)}
+    return `<div class="wrap"><h1 class="pt">${esc(P(d.title) || L("تواصل معي", "Contact"))}</h1>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 20px">${esc(P(d.desc))}</p>` : ""}${SEC.socHtml(items)}
     <form id="cf"><label>${L("الاسم", "Name")} <span class="req">*</span><input name="n" required></label><label>${L("البريد الإلكتروني", "Email")} <span class="req">*</span><input name="e" type="email" required></label><label>${L("موضوع الرسالة", "Subject")}<input name="s"></label><label>${L("تفاصيل الطلب", "Details")} <span class="req">*</span><textarea name="d" required></textarea></label><div id="cm" class="mu" role="status"></div><div><button class="btn">${L("إرسال", "Send")}</button></div></form></div>`;
   }
 
@@ -105,17 +105,17 @@ const views = {
   home() { return page("home"); },
   work(cat = "all") { return page("work", cat); },
   project(id) {
-    if (PSTATE === "loading" || PSTATE === "idle") return `<div class="wrap"><div class="empty">…</div></div>`;
+    if (PSTATE === "loading" || PSTATE === "idle") return `<div class="wrap"><h1 class="pt">${L("جارٍ التحميل", "Loading")}</h1><div class="empty" aria-busy="true">…</div></div>`;
     const p = PROJ.find(x => x.slug === id || x.id === id);
-    if (!p) return `<div class="wrap"><div class="empty">${L("المشروع غير موجود.", "Project not found.")}</div><div class="row" style="justify-content:center"><a class="btn gh" href="#/work">← ${L("العودة لمعرض الأعمال", "Back to Work")}</a></div></div>`;
+    if (!p) return `<div class="wrap"><h1 class="pt">${L("المشروع غير موجود", "Project not found")}</h1><div class="empty">${L("تأكد من الرابط أو عد لمعرض الأعمال.", "Check the link or go back to the work gallery.")}</div><div class="row" style="justify-content:center"><a class="btn gh" href="#/work">← ${L("العودة لمعرض الأعمال", "Back to Work")}</a></div></div>`;
     return PV.render(p, { L, P, backHref: "#/work" });
   },
   brief() { return B.step === 0 ? page("brief") : briefFlow({}); },
   account() {
-    if (!ACC) return `<div class="wrap"><div class="empty">…</div></div>`;
+    if (!ACC) return `<div class="wrap"><h1 class="pt">${L("حسابي", "My Account")}</h1><div class="empty" aria-busy="true">…</div></div>`;
     const pr = ACC.profile || {}, d = x => new Date(x).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB");
     const reqs = ACC.reqs.length ? ACC.reqs.map(r => `<details class="panel" style="margin-bottom:12px"><summary style="cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b>${esc(SERVICES[r.service_type] ? P(SERVICES[r.service_type]) : r.service_type)}</b><span class="mu">${d(r.created_at)}</span><span class="stb ${r.status}">${P(STAT[r.status])}</span></summary><dl style="margin-top:14px">${(r.brief_answers || []).map(a => `<dt>${esc(P(a.q))}</dt><dd>${esc(a.a)}</dd>`).join("")}${(r.request_attachments || []).length ? `<dt>${L("الملفات المرفقة", "Attachments")}</dt><dd>${r.request_attachments.map(f => esc(f.file_name)).join("، ")}</dd>` : ""}</dl></details>`).join("") : `<div class="empty">${L("لا توجد طلبات بعد.", "No requests yet.")}</div>`;
-    return `<div class="wrap"><h2>${L("حسابي", "My Account")}</h2><form id="af" style="margin-bottom:32px"><div class="row" style="margin:0;align-items:center">${pr.avatar_url ? `<img src="${esc(pr.avatar_url)}" alt="" width="64" height="64" style="border-radius:50%" referrerpolicy="no-referrer">` : ""}<div><b>${esc(pr.email || USER.email)}</b><div class="mu" style="font-size:13px">${L("تاريخ التسجيل", "Member since")}: ${d(pr.created_at || USER.created_at)}</div></div></div><label>${L("الاسم", "Name")}<input name="n" value="${esc(pr.full_name)}"></label><div class="row" style="margin:0"><button class="btn">${L("حفظ", "Save")}</button><button type="button" class="btn gh" data-act="logout">${L("تسجيل الخروج", "Log out")}</button></div><div id="am" class="mu"></div></form><h2 id="reqs">${L("طلباتي", "My requests")}</h2>${reqs}</div>`;
+    return `<div class="wrap"><h1 class="pt">${L("حسابي", "My Account")}</h1><form id="af" style="margin-bottom:32px"><div class="row" style="margin:0;align-items:center">${pr.avatar_url ? `<img src="${esc(pr.avatar_url)}" alt="" width="64" height="64" style="border-radius:50%" referrerpolicy="no-referrer">` : ""}<div><b>${esc(pr.email || USER.email)}</b><div class="mu" style="font-size:13px">${L("تاريخ التسجيل", "Member since")}: ${d(pr.created_at || USER.created_at)}</div></div></div><label>${L("الاسم", "Name")}<input name="n" value="${esc(pr.full_name)}"></label><div class="row" style="margin:0"><button class="btn">${L("حفظ", "Save")}</button><button type="button" class="btn gh" data-act="logout">${L("تسجيل الخروج", "Log out")}</button></div><div id="am" class="mu"></div></form><h2 id="reqs">${L("طلباتي", "My requests")}</h2>${reqs}</div>`;
   },
   contact() { return page("contact"); }
 };
@@ -146,6 +146,15 @@ async function checkAdmin() {
   drawMenu();
 }
 let SITE_READY = false;
+const SITE_T = "Omar Elzanaty", HOME_T = "Omar Elzanaty — Personal Portfolio", HOME_D = "Omar Elzanaty — Visual Identity Designer & Web Developer from Egypt";
+/* Per-route title/description for browsers, tabs, history and JS-rendering crawlers. Hash routes are still one HTML document for non-JS crawlers (documented limitation). */
+function setMeta(r, sub) {
+  const T = { work: L("الأعمال", "Work"), brief: L("ابدأ مشروعك", "Start a Project"), contact: L("تواصل", "Contact"), account: L("حسابي", "My Account") };
+  let t = HOME_T, d = HOME_D;
+  if (r === "work" && sub) { const p = PROJ.find(x => x.slug === sub || x.id === sub); if (p) { t = `${P(p.title)} — ${SITE_T}`; d = String(P(p.description) || HOME_D).replace(/\s+/g, " ").slice(0, 160); } else t = `${T.work} — ${SITE_T}`; }
+  else if (T[r]) t = `${T[r]} — ${SITE_T}`;
+  document.title = t; const m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute("content", d);
+}
 function render() {
   if (!SITE_READY) return;
   const h = (location.hash || "#/home").slice(2).split("/"), r = h[0] || "home";
@@ -154,9 +163,9 @@ function render() {
   const nav = [["home", "الرئيسية", "Home"], ["work", "الأعمال", "Work"], ["brief", "Project Brief", "Project Brief"], ["contact", "تواصل", "Contact"]];
   drawMenu(r, nav);
   if ((r === "work" || r === "home") && PSTATE === "idle") loadProjects().then(render);
-  if (r === "account") { if (!USER) { app.innerHTML = `<div class="wrap"><div class="empty">${L("سجّل الدخول لعرض حسابك.", "Sign in to view your account.")}<div class="row" style="justify-content:center"><button class="btn" data-login="1">${L("تسجيل الدخول", "Login")}</button></div></div></div>`; return; } ACC = null; loadAccount(); }
+  if (r === "account") { if (!USER) { app.innerHTML = `<div class="wrap"><h1 class="pt">${L("حسابي", "My Account")}</h1><div class="empty">${L("سجّل الدخول لعرض حسابك.", "Sign in to view your account.")}<div class="row" style="justify-content:center"><button class="btn" data-login="1">${L("تسجيل الدخول", "Login")}</button></div></div></div>`; return; } ACC = null; loadAccount(); }
   app.innerHTML = r === "account" ? views.account() : r === "work" && h[1] ? views.project(h[1]) : (views[r] || views.home)();
-  document.title = "Omar Elzanaty — Personal Portfolio";
+  setMeta(r, h[1]);
   if (r === "account" && h[1] === "requests") { const q = document.getElementById("reqs"); if (q) q.scrollIntoView(); else window.scrollTo(0, 0); } else window.scrollTo(0, 0);
 }
 function collect(form) {
@@ -184,6 +193,11 @@ document.addEventListener("submit", e => {
 });
 
 async function sendContact(form) {
+  if (form.dataset.busy) return;   /* in-flight guard: blocks repeated submits synchronously, before any await */
+  form.dataset.busy = "1";
+  try { await sendContactNow(form); } finally { delete form.dataset.busy; const b = form.querySelector("button"); if (b) b.disabled = false; }
+}
+async function sendContactNow(form) {
   const d = new FormData(form), m = form.querySelector("#cm"), btn = form.querySelector("button");
   const name = String(d.get("n") || "").trim(), email = String(d.get("e") || "").trim(), subj = String(d.get("s") || "").trim(), body = String(d.get("d") || "").trim();
   const message = subj ? `${subj}\n\n${body}` : body;
@@ -191,8 +205,8 @@ async function sendContact(form) {
   if (!sb) return show(L("خدمة الرسائل غير مهيأة بعد.", "Messaging is not configured yet."), 1);
   if (!name || !email || !body) return show(L("يرجى ملء الحقول الإلزامية.", "Please fill the required fields."), 1);
   if (name.length > 120 || message.length > 5000) return show(L("النص أطول من المسموح.", "The text is too long."), 1);
-  btn.disabled = true;
-  const { error } = await sb.from("contact_messages").insert({ user_id: USER ? USER.id : null, name, email, message });
+  btn.disabled = true; show(L("جارٍ الإرسال…", "Sending…"));
+  let error; try { ({ error } = await sb.from("contact_messages").insert({ user_id: USER ? USER.id : null, name, email, message })); } catch (e) { error = e || true; }
   btn.disabled = false;
   if (error) return show(L("تعذّر إرسال الرسالة. حاول مرة أخرى.", "Could not send your message. Please try again."), 1);
   form.reset(); show(L("تم إرسال رسالتك. شكرًا لك!", "Your message was sent. Thank you!"));
@@ -206,21 +220,51 @@ async function loadAccount() {
   ACC = { profile: pr.data, reqs: rq.data || [] };
   if (location.hash.startsWith("#/account")) app.innerHTML = views.account();
 }
+/* ---------- Accessible modal helper: aria-modal, labelled, focus in/trap/return, Escape, inert background ---------- */
+let MODAL_OPENER = null;
+function mountModal(ov) {
+  MODAL_OPENER = document.activeElement && document.activeElement !== document.body ? document.activeElement : $("#burger");
+  [...document.body.children].forEach(x => { if (x !== ov && x.tagName !== "SCRIPT") { x.inert = true; x.dataset.wasInert = "1"; } });
+  ov._key = e => {
+    if (!ov.isConnected) return;
+    if (e.key === "Escape") { e.preventDefault(); const x = ov.querySelector("[data-x]"); x ? x.click() : shut(ov); return; }
+    if (e.key !== "Tab") return;
+    const f = [...ov.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null || x === document.activeElement);
+    if (!f.length) return; const a = f[0], z = f[f.length - 1];
+    if (!ov.contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+    else if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+    else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  };
+  document.addEventListener("keydown", ov._key);
+}
+function decorateModal(ov) {
+  const md = ov.querySelector(".md"), h = md && md.querySelector("h2"); if (!md) return;
+  md.setAttribute("role", "dialog"); md.setAttribute("aria-modal", "true"); if (h) { h.id = "md-title"; md.setAttribute("aria-labelledby", "md-title"); }
+  md.querySelector(".x")?.setAttribute("aria-label", L("إغلاق", "Close"));
+  ov.querySelectorAll(".err").forEach(x => x.setAttribute("role", "alert"));
+  const t = md.querySelector("input,[data-g],button.btn:not([data-m]):not([data-f])") || md.querySelector("button"); if (t) t.focus();
+}
+function shut(ov) {
+  if (!ov) return; if (ov._key) document.removeEventListener("keydown", ov._key); ov.remove();
+  document.querySelectorAll("[data-was-inert]").forEach(x => { x.inert = false; delete x.dataset.wasInert; });
+  const o = MODAL_OPENER; MODAL_OPENER = null; if (o && o.isConnected) o.focus(); if (document.activeElement !== o && $("#burger")) $("#burger").focus();
+}
 function openAuth(svc) {
   try { if (svc) sessionStorage.setItem("pend", svc); } catch (e) {}
-  document.querySelector("#ov")?.remove(); let mode = "in";
-  const ov = document.createElement("div"); ov.className = "ov"; ov.id = "ov"; document.body.appendChild(ov);
+  shut(document.querySelector("#ov")); let mode = "in";
+  const ov = document.createElement("div"); ov.className = "ov"; ov.id = "ov"; document.body.appendChild(ov); mountModal(ov);
   const draw = (msg = "") => {
     const rs = mode === "reset", up = mode === "up";
-    ov.innerHTML = `<div class="md" role="dialog"><button class="x" data-x aria-label="close">✕</button><h2>${rs ? L("استعادة كلمة المرور", "Reset password") : up ? L("إنشاء حساب", "Create account") : L("تسجيل الدخول", "Sign in")}</h2><p class="mu" style="font-size:14px">${rs ? L("أدخل بريدك وسنرسل لك رابطًا لتعيين كلمة مرور جديدة.", "Enter your email and we will send you a link to set a new password.") : L("سجّل الدخول لإرسال طلبك ومتابعته.", "Sign in to submit and track your request.")}</p>
+    ov.innerHTML = `<div class="md"><button type="button" class="x" data-x aria-label="close">✕</button><h2>${rs ? L("استعادة كلمة المرور", "Reset password") : up ? L("إنشاء حساب", "Create account") : L("تسجيل الدخول", "Sign in")}</h2><p class="mu" style="font-size:14px">${rs ? L("أدخل بريدك وسنرسل لك رابطًا لتعيين كلمة مرور جديدة.", "Enter your email and we will send you a link to set a new password.") : L("سجّل الدخول لإرسال طلبك ومتابعته.", "Sign in to submit and track your request.")}</p>
     ${rs ? "" : `<button class="btn gh gbtn" data-g><b style="color:#4285f4">G</b> ${L("المتابعة باستخدام Google", "Continue with Google")}</button><div class="sep">${L("أو بالبريد الإلكتروني", "or with email")}</div>`}
     <form id="ef" style="padding:0;border:0;background:none">${up ? `<label>${L("الاسم", "Name")}<input name="n" autocomplete="name"></label>` : ""}<label>${L("البريد الإلكتروني", "Email")}<input name="e" type="email" required autocomplete="email"></label>${rs ? "" : `<label>${L("كلمة المرور", "Password")}<input name="p" type="password" required ${up ? `minlength="${MINPW}"` : ""} autocomplete="${up ? "new-password" : "current-password"}">${up ? `<span class="mu" style="font-size:12px">${L("10 أحرف على الأقل.", "At least 10 characters.")}</span>` : ""}</label>`}${msg}<button class="btn">${rs ? L("إرسال رابط الاستعادة", "Send reset link") : L("المتابعة", "Continue")}</button></form>
     ${mode === "in" ? `<button class="btn gh" data-f style="border:0">${L("نسيت كلمة المرور؟", "Forgot password?")}</button>` : ""}
     <button class="btn gh" data-m style="border:0">${rs ? L("العودة لتسجيل الدخول", "Back to sign in") : mode === "in" ? L("ليس لديك حساب؟ أنشئ حسابًا", "No account? Create one") : L("لديك حساب؟ سجّل الدخول", "Have an account? Sign in")}</button></div>`;
+    decorateModal(ov);
   };
   draw(sb && AUTH_URL ? "" : noSite());
   ov.onclick = async e => {
-    if (e.target === ov || e.target.closest("[data-x]")) ov.remove();
+    if (e.target === ov || e.target.closest("[data-x]")) shut(ov);
     if (e.target.closest("[data-m]")) { mode = mode === "in" ? "up" : "in"; draw(); }
     if (e.target.closest("[data-f]")) { mode = "reset"; draw(); }
     if (e.target.closest("[data-g]") && sb) { if (!AUTH_URL) return draw(noSite()); const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: AUTH_URL } }); if (error) draw(`<div class="err">${esc(error.message)}</div>`); }
@@ -232,28 +276,28 @@ function openAuth(svc) {
       return error ? draw(`<div class="err">${L("تعذّر إرسال الرابط الآن. حاول لاحقًا.", "Could not send the link right now. Please try again later.")}</div>`)
         : draw(`<div class="mu">${L("إن كان هذا البريد مسجّلًا لدينا فسيصلك رابط لتعيين كلمة مرور جديدة. افتح الرابط من نفس المتصفح.", "If this email is registered, you will receive a link to set a new password. Open it in the same browser.")}</div>`);
     }
-    if (mode === "in") { const { error } = await sb.auth.signInWithPassword({ email: em, password: pw }); return error ? draw(`<div class="err">${L("بيانات الدخول غير صحيحة.", "Incorrect email or password.")}</div>`) : ov.remove(); }
+    if (mode === "in") { const { error } = await sb.auth.signInWithPassword({ email: em, password: pw }); return error ? draw(`<div class="err">${L("بيانات الدخول غير صحيحة.", "Incorrect email or password.")}</div>`) : shut(ov); }
     if (String(pw || "").length < MINPW) return draw(`<div class="err">${L("كلمة المرور يجب ألا تقل عن 10 أحرف.", "Password must be at least 10 characters.")}</div>`);
     const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { full_name: f.get("n") || "" }, emailRedirectTo: AUTH_URL } });
     if (error) return draw(`<div class="err">${esc(error.message)}</div>`);
-    data.session ? ov.remove() : draw(`<div class="mu">${L("أرسلنا رابط تأكيد إلى بريدك. افتحه لإكمال التسجيل.", "We sent a confirmation link to your email. Open it to finish signing up.")}</div>`);
+    data.session ? shut(ov) : draw(`<div class="mu">${L("أرسلنا رابط تأكيد إلى بريدك. افتحه لإكمال التسجيل.", "We sent a confirmation link to your email. Open it to finish signing up.")}</div>`);
   };
 }
 /* ---------- Password recovery (public clients only). The recovery link signs the user in; this screen sets the new password. ---------- */
 async function openRecovery() {
-  document.querySelector("#ov")?.remove();
-  const ov = document.createElement("div"); ov.className = "ov"; ov.id = "ov"; document.body.appendChild(ov);
-  const draw = (body, msg = "") => { ov.innerHTML = `<div class="md" role="dialog"><button class="x" data-x aria-label="close">✕</button><h2>${L("كلمة مرور جديدة", "New password")}</h2>${body}${msg}</div>`; };
+  shut(document.querySelector("#ov"));
+  const ov = document.createElement("div"); ov.className = "ov"; ov.id = "ov"; document.body.appendChild(ov); mountModal(ov);
+  const draw = (body, msg = "") => { ov.innerHTML = `<div class="md"><button type="button" class="x" data-x aria-label="close">✕</button><h2>${L("كلمة مرور جديدة", "New password")}</h2>${body}${msg}</div>`; decorateModal(ov); };
   const blocked = txt => { draw(`<p class="mu" style="font-size:14px">${txt}</p><button class="btn" data-x>${L("حسنًا", "OK")}</button>`); sb.auth.signOut(); };
   draw(`<p class="mu">${L("جارٍ التحقق…", "Verifying…")}</p>`);
-  ov.onclick = e => { if (e.target.closest("[data-x]")) ov.remove(); };
+  ov.onclick = e => { if (e.target.closest("[data-x]")) shut(ov); };
   /* Admin accounts sign in with Google only: never let this screen set a password on one (client-side guard; the real control is Supabase/MFA). */
   const { data, error } = await sb.rpc("is_admin");
   if (error) return blocked(L("تعذّر التحقق من الحساب. حاول مرة أخرى.", "Could not verify the account. Please try again."));
   if (data === true) return blocked(L("هذا الحساب يسجّل الدخول عبر Google فقط، ولا يمكن تعيين كلمة مرور له من هنا.", "This account signs in with Google only; a password cannot be set here."));
   const form = (msg = "") => draw(`<form id="rf" style="padding:0;border:0;background:none"><label>${L("كلمة المرور الجديدة", "New password")}<input name="p" type="password" required minlength="${MINPW}" autocomplete="new-password"><span class="mu" style="font-size:12px">${L("10 أحرف على الأقل.", "At least 10 characters.")}</span></label><label>${L("تأكيد كلمة المرور", "Confirm password")}<input name="c" type="password" required minlength="${MINPW}" autocomplete="new-password"></label>${msg}<button class="btn">${L("تحديث كلمة المرور", "Update password")}</button></form>`);
   form();
-  ov.onclick = async e => { if (e.target.closest("[data-x]")) { ov.remove(); if (RECOVERY) { RECOVERY = false; await sb.auth.signOut(); } } };
+  ov.onclick = async e => { if (e.target.closest("[data-x]")) { shut(ov); if (RECOVERY) { RECOVERY = false; await sb.auth.signOut(); } } };
   ov.onsubmit = async e => {
     e.preventDefault(); const f = new FormData(e.target), pw = String(f.get("p") || ""), c = String(f.get("c") || "");
     if (pw.length < MINPW) return form(`<div class="err">${L("كلمة المرور يجب ألا تقل عن 10 أحرف.", "Password must be at least 10 characters.")}</div>`);
@@ -262,10 +306,16 @@ async function openRecovery() {
     if (ue) return form(`<div class="err">${esc(ue.message)}</div>`);
     RECOVERY = false; await sb.auth.signOut();   /* end the recovery session (and others): sign in again with the new password */
     draw(`<p class="mu">${L("تم تحديث كلمة المرور. سجّل الدخول بها الآن.", "Password updated. Sign in with it now.")}</p><button class="btn" data-si>${L("تسجيل الدخول", "Sign in")}</button>`);
-    ov.onclick = e2 => { if (e2.target.closest("[data-si]")) openAuth(); else if (e2.target.closest("[data-x]")) ov.remove(); };
+    ov.onclick = e2 => { if (e2.target.closest("[data-si]")) openAuth(); else if (e2.target.closest("[data-x]")) shut(ov); };
   };
 }
+let BRIEFING = false;
 async function submitBrief(btn) {
+  if (BRIEFING) return;   /* in-flight guard: set synchronously, before the first await */
+  BRIEFING = true;
+  try { await submitBriefNow(btn); } finally { BRIEFING = false; if (btn && btn.isConnected) btn.disabled = false; }
+}
+async function submitBriefNow(btn) {
   const svc = SERVICES[B.svc]; btn.disabled = true;
   try {
     if (!sb || !USER) throw new Error(L("سجّل الدخول أولًا.", "Please sign in first."));
@@ -292,6 +342,7 @@ async function submitBrief(btn) {
 }
 document.addEventListener("click", async e => { const b = e.target.closest('[data-act="logout"]'); if (b) { await sb.auth.signOut(); location.hash = "#/home"; } });
 document.addEventListener("submit", async e => { if (e.target.id !== "af") return; e.preventDefault(); const { error } = await sb.from("profiles").update({ full_name: new FormData(e.target).get("n").trim() }).eq("id", USER.id); $("#am").textContent = error ? error.message : L("تم الحفظ.", "Saved."); });
+$(".skip").onclick = e => { e.preventDefault(); app.focus({ preventScroll: true }); app.scrollIntoView(); };
 $("#lang").onclick = () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("lang", lang); } catch (e) {} render(); };
 const sideEl = $("#side"), scrim = $("#scrim"), burger = $("#burger");
 function setSide(o) {

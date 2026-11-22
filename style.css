@@ -111,8 +111,11 @@ dl{display:grid;gap:12px}dt{color:var(--mu2);font-size:13px}dd{margin:0;white-sp
 .gt img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-s);display:block}.gt .n{position:absolute;top:10px;inset-inline-start:10px;background:#000b;border-radius:99px;font-size:12px;padding:0 8px}
 .gtc{display:flex;gap:4px;justify-content:center}.gtc .ib{min-width:0;flex:1}
 .ins{position:relative;display:flex;flex-direction:column;align-items:center;min-height:22px}
-.ins-b{height:22px;min-width:40px;opacity:.35;font-size:12px;transition:.2s}.ins:hover .ins-b,.ins-b:focus{opacity:1}
-.ins-m{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 0}
+/* Insert-here strip: the real button box is 44px tall (touch target) but a -11px block margin keeps the strip's layout footprint at 22px, so the dense canvas is unchanged; the visible chip is drawn by ::before at the original 22px. */
+.ins-b{position:relative;z-index:2;height:44px;min-width:44px;margin-block:-11px;padding:0 12px;display:grid;place-items:center;background:none;border:0;opacity:.35;font-size:12px;transition:.2s}
+.ins-b::before{content:"";position:absolute;inset-block:11px;inset-inline:0;z-index:-1;background:#0e0e14;border:1px solid var(--line);border-radius:10px}
+.ins-b:hover::before{border-color:var(--bl)}.ins:hover .ins-b,.ins-b:focus-visible{opacity:1}.ins-b:focus-visible{outline:2px solid var(--bl);outline-offset:-2px;border-radius:10px}
+.ins-m{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:19px 0 8px}
 .bd-cv textarea{min-height:140px}.bd-cv textarea.v-h1{font-size:22px;font-weight:800;min-height:90px}.bd-cv textarea.v-h2{font-size:18px;font-weight:700;min-height:80px}
 .bd-set{position:sticky;top:130px;max-height:calc(100vh - 150px);overflow:auto;display:grid;gap:14px}
 @media(max-width:1000px){.bd-set{position:static;max-height:none}}
@@ -270,3 +273,53 @@ body.noscroll{overflow:hidden}
 input[type=range]{padding:0;accent-color:var(--or)}
 
 .we-ver{margin-bottom:12px}.we-vr{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.we-vr .mu{flex:1}
+
+/* ===== Phase 3: accessibility, touch targets, page headings ===== */
+.skip{position:fixed;inset-block-start:8px;inset-inline-start:8px;z-index:100;padding:12px 18px;min-height:44px;display:inline-flex;align-items:center;background:var(--or);color:#0b0b0f;font-weight:800;border-radius:var(--r-s);transform:translateY(-200%);transition:transform .2s var(--ease)}
+.skip:focus{transform:none}
+main:focus{outline:0}
+h1.pt{font-size:clamp(24px,3vw,34px);line-height:1.2;font-weight:800;letter-spacing:-.015em;margin-bottom:20px}
+.panel h1.pt{margin-bottom:12px}
+.lang{min-height:44px;min-width:44px}
+.burger{width:44px;height:44px}
+.btn.sm{min-height:44px}
+.tabs button{min-height:44px}
+a.chip,button.chip{min-height:44px}
+.pv-back{display:inline-flex;align-items:center;min-height:44px}
+.md .x{min-width:44px;min-height:44px;display:grid;place-items:center;inset-block-start:6px;inset-inline-end:6px}
+.md .btn.gh[data-m],.md .btn.gh[data-f]{min-height:44px}
+.foot a{display:inline-flex;align-items:center;min-height:44px}
+.opts label{min-height:44px}
+input[type=checkbox],input[type=radio]{min-width:20px;min-height:20px}
+
+/* ===== Phase 3: admin dashboard ===== */
+.adm-nav{display:flex;gap:6px;margin-inline-start:auto;overflow-x:auto;max-width:100%}
+.adm-nav a,.adm-nav button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-s);border:1px solid transparent;background:none;color:var(--mu);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s,background .2s}
+.adm-nav button:hover{color:var(--tx);border-color:var(--line2)}
+.adm-nav button[aria-current=page]{color:var(--tx);border-color:var(--or);background:#f7932114;box-shadow:inset 0 -2px 0 var(--or)}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px}.ph h1{font-size:clamp(26px,3.4vw,38px);margin:0}.ph p{margin:4px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:4px}.kpi b{font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800}.kpi span{color:var(--mu);font-size:13px}.kpi.hi b{color:var(--or)}
+.kpi.na b{color:var(--mu2);font-size:22px}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line);margin-top:8px}.bar i{display:block;background:var(--or)}.bar i+i{background:var(--bl)}
+.sec-h{font-size:18px;font-weight:800;margin:28px 0 12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.tools input,.tools select{width:auto;min-width:180px;flex:1}
+.mrow{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2fr) auto;gap:12px;align-items:center;width:100%;text-align:start;padding:14px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);color:inherit;font:inherit;cursor:pointer;min-height:44px;transition:border-color .2s}
+.mrow:hover{border-color:var(--or)}.mrow .pv{color:var(--mu);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){.mrow{grid-template-columns:1fr}}
+.arow .btn{min-height:44px}
+.dng{min-height:44px}
+.th button{min-height:44px;min-width:44px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px}.kv dt{margin:0}.kv dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:480px){.kv{grid-template-columns:1fr}}
+.msgbody{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-s);padding:16px}
+@media(pointer:coarse),(max-width:900px){.ib{min-width:44px;height:44px}.gtc .ib{min-width:0}}
+h1.we-h,.bd-h{font-size:clamp(20px,2.6vw,28px);line-height:1.25;font-weight:800;letter-spacing:-.01em;margin:0}h1.we-h{margin-bottom:14px}
+.brand{min-height:44px}
+summary{min-height:44px;align-items:center}
+.burger{flex:none}.btn.sm{min-width:44px}
+.tg input{min-height:44px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px}
+.bk-h{flex-wrap:wrap;row-gap:4px}
+/* Desktop (fine pointer): keep the dense 32px builder icon buttons visually, but extend the real hit area to 44px with an invisible halo (inset -7px compensates the 1px border; the padding box is 2px smaller than the border box) (adjacent buttons are 6px apart, so halos meet without overlapping controls). */
+@media(min-width:901px) and (pointer:fine){.ib:not(.ins-b){position:relative}.ib:not(.ins-b)::after{content:"";position:absolute;inset:-7px}}

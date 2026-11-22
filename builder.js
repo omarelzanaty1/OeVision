@@ -196,7 +196,7 @@ async function setCover(file) {
 /* ---------- rendering ---------- */
 function mount(notice) {
   ctx.app.innerHTML = `<div class="bd">
-  <div class="bd-bar"><button type="button" class="btn gh sm" data-bd="exit">← الأعمال</button><span id="bd-state" class="mu" role="status"></span><span class="grow"></span><span id="bd-btns" class="row" style="margin:0"></span></div>
+  <div class="bd-bar"><button type="button" class="btn gh sm" data-bd="exit">← الأعمال</button><h1 class="bd-h">${S.isNew ? "إضافة عمل جديد" : "تعديل العمل"}</h1><span id="bd-state" class="mu" role="status"></span><span class="grow"></span><span id="bd-btns" class="row" style="margin:0"></span></div>
   <div class="bd-tools"><b class="mu">إضافة:</b>${Object.keys(NEW).map(t => `<button type="button" class="btn gh sm" data-act="add" data-type="${t}">＋ ${TL[t]}</button>`).join("")}</div>
   <div class="bd-grid"><section id="bd-cv" class="bd-cv" aria-label="Project Canvas"></section><aside id="bd-set" class="bd-set" aria-label="Project Settings"></aside></div></div>`;
   renderBar(); renderCanvas(); renderSettings(); stateText(); if (notice) setState(notice);
@@ -236,7 +236,7 @@ function renderCanvas() {
   const n = S.blocks.length, el = $("#bd-cv"); if (!el) return;
   el.innerHTML = (n ? "" : `<div class="empty">ابدأ ببناء المشروع: أضف صورة أو نصًا أو شبكة صور أو فيديو من الشريط أعلاه.</div>`) + S.blocks.map((b, i) => insZone(i) + `<div class="bk ${S.active === b.id ? "act" : ""}" data-b="${b.id}">${bkHead(b, i, n)}<div class="bk-b">${bkBody(b)}</div></div>`).join("") + insZone(n);
 }
-function renderTags(name) { const el = $(`[data-tg="${name}"]`); if (el) el.innerHTML = S.set[name].map((t, i) => `<span class="chip">${esc(t)} <button type="button" class="x" data-act="tg-del" data-tg="${name}" data-i="${i}" aria-label="حذف">×</button></span>`).join("") + `<input data-tgin="${name}" placeholder="${name === "tags" ? "Tag ثم Enter" : "أداة ثم Enter"}">`; }
+function renderTags(name) { const el = $(`[data-tg="${name}"]`); if (el) el.innerHTML = S.set[name].map((t, i) => `<span class="chip">${esc(t)} <button type="button" class="x" data-act="tg-del" data-tg="${name}" data-i="${i}" aria-label="حذف">×</button></span>`).join("") + `<input data-tgin="${name}" aria-label="${name === "tags" ? "Project tags" : "Tools used"}" placeholder="${name === "tags" ? "Tag ثم Enter" : "أداة ثم Enter"}">`; }
 function coverStyle() { return PV.coverStyle(S.set.focus); }
 function renderCover() {
   const f = S.set.focus, el = $("#bd-cover"); if (!el) return;
