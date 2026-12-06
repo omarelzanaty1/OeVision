@@ -447,3 +447,18 @@ form,.panel{border-radius:var(--r-l)}
 main{animation:none}
 @media(prefers-reduced-motion:reduce){.rg,.hero-s i{animation:none!important}.rv{opacity:1;transform:none}.hero-f,.orb{transition:none}}
 body.noscroll .rg,body.noscroll .hero-s i{animation-play-state:paused}
+
+/* --- Phase 6: remaining public pages --- */
+.pub main>.wrap,.pub main>div>.wrap{max-width:1360px}
+.pub main .btn:not(.gh):not(.or){background:var(--or);color:#08090c}.pub main .btn:not(.gh):not(.or):hover{background:#ffa13b}
+.svc-g{display:block;border-top:1px solid var(--line2)}
+.svc-b{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:baseline;gap:8px 24px;width:100%;padding:clamp(20px,3vw,36px) 0;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;transition:padding .4s var(--ease)}
+.svc-b b{font-family:var(--disp);font-weight:800;font-size:clamp(24px,4.4vw,60px);line-height:1;letter-spacing:-.035em;text-transform:uppercase;transition:color .25s}
+[dir=rtl] .svc-b b{font-family:Cairo,sans-serif;text-transform:none;letter-spacing:0}
+.svc-b .lbl{color:var(--bl-t)}.svc-b .li{width:clamp(24px,3vw,40px);height:clamp(24px,3vw,40px);color:var(--mu2);transition:transform .4s var(--ease),color .25s}
+.svc-b:hover{padding-inline-start:20px}a.card.svc-b:hover,button.card.svc-b:hover{border-color:var(--line2)}.svc-b:hover b,.svc-b:hover .li{color:var(--or)}.svc-b:hover .li{transform:translate(4px,-4px)}
+[dir=rtl] .svc-b .li{transform:scaleX(-1)}[dir=rtl] .svc-b:hover .li{transform:scaleX(-1) translate(4px,-4px)}
+.pv-head .chips{margin:20px 0}.pv-desc{font-family:var(--serif);font-size:clamp(20px,2.4vw,30px)!important;line-height:1.4!important;color:#d6d6de;max-width:46ch}
+[dir=rtl] .pv-desc{font-family:Cairo,sans-serif;font-size:clamp(17px,1.8vw,22px)!important;line-height:1.9!important}
+.pv-foot .btn{min-height:48px}
+input,select,textarea{border-radius:var(--r-s)}
