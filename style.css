@@ -462,3 +462,43 @@ body.noscroll .rg,body.noscroll .hero-s i{animation-play-state:paused}
 [dir=rtl] .pv-desc{font-family:Cairo,sans-serif;font-size:clamp(17px,1.8vw,22px)!important;line-height:1.9!important}
 .pv-foot .btn{min-height:48px}
 input,select,textarea{border-radius:var(--r-s)}
+
+/* =====================================================================
+   REDESIGN 2026 v2 — real WebGL hero (hero3d.js), letter reveal, marquee, 3D card tilt
+   ===================================================================== */
+.hero-in{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+.hero-p{width:min(100%,640px);aspect-ratio:1;justify-self:end;perspective:1200px}
+.hero-p canvas.gl{position:absolute;inset:-4%;width:108%;height:108%;display:block;pointer-events:auto;touch-action:pan-y}
+.hero-f{inset:auto;left:50%;top:50%;width:43%;aspect-ratio:4/5;translate:-50% -50%;border:1px solid rgba(255,255,255,.18);box-shadow:0 40px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.4);pointer-events:none}
+.hero-f::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(15,114,186,.38),rgba(8,9,12,0) 48%,rgba(247,147,33,.3));mix-blend-mode:soft-light}
+.hero-f img{filter:grayscale(1) contrast(1.12) brightness(.95)}
+.gl-on .orb{display:none}
+.hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(520px circle at calc(50% + var(--mx,0) * 38%) calc(46% + var(--my,0) * 38%),rgba(15,114,186,.16),transparent 62%)}
+/* letter-by-letter entrance (CSS only; skipped under reduced motion) */
+.hero-n .w{overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.hero-n .ch{display:inline-block;animation:chIn 1s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms + 180ms)}
+@keyframes chIn{from{transform:translateY(108%) rotate(5deg)}to{transform:none}}
+.hero-t>.hero-k,.hero-t>.hl,.hero-t>.loc,.hero-t>.row{animation:fadeUp .9s var(--ease) both;animation-delay:.9s}
+.hero-t>.hl{animation-delay:1.05s}.hero-t>.row{animation-delay:1.2s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero-t>.rv{opacity:1;transform:none;transition:none}
+/* marquee */
+.mq{position:absolute;inset-inline:0;bottom:0;border-top:1px solid var(--line);background:rgba(8,9,12,.6);overflow:hidden;white-space:nowrap}
+.mq-t{display:inline-flex;gap:36px;padding:14px 0;animation:mq 38s linear infinite;font:800 clamp(18px,2.4vw,30px) var(--disp);letter-spacing:.02em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(244,244,247,.5)}
+.mq-t b{color:var(--or);-webkit-text-stroke:0;font-weight:400}
+@keyframes mq{to{transform:translateX(-50%)}}
+[dir=rtl] .mq-t{animation-direction:reverse}
+.hero{padding-bottom:64px}.hero-s{bottom:84px}
+/* nav CTA */
+.topnav a.cta{margin-inline-start:10px;padding:0 20px;border:1px solid var(--or);border-radius:999px;color:var(--or);min-height:40px;transition:background .25s,color .25s}
+.topnav a.cta::after{display:none}.topnav a.cta:hover,.topnav a.cta.on{background:var(--or);color:#08090c}
+/* project cover 3D tilt */
+.grid.wk{perspective:1400px}
+.pc-a{transform:rotateX(var(--ty,0deg)) rotateY(var(--tx,0deg));transition:transform .35s var(--ease);transform-style:preserve-3d;will-change:transform}
+@media(max-width:900px){
+  .hero-in{grid-template-columns:1fr}
+  .hero-p{width:min(100%,420px);justify-self:center;margin-top:-8px}
+  .hero-f{width:46%}
+}
+@media(prefers-reduced-motion:reduce){.mq-t{animation:none}.hero-n .ch,.hero-t>*{animation:none!important}.pc-a{transition:none;transform:none}}
+body.noscroll .mq-t{animation-play-state:paused}

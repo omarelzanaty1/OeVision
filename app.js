@@ -134,18 +134,28 @@ const waText = svc => `${L("طلب جديد من الموقع", "New request fro
 /* ---------- Motion & image effects (all optional: the page is fully usable without them) ---------- */
 const RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
 const FINE = window.matchMedia ? matchMedia("(hover:hover) and (pointer:fine)") : { matches: false };
-let IO = null, tiltOff = null;
+let IO = null, tiltOff = null, glOff = null;
 document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld"); }, true);
 document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld", "bad"); }, true);
+
+/* 3D tilt on project covers (fine pointers only, no reduced motion) */
+let tiltBound = false;
+function tiltCards() {
+  if (tiltBound || RM.matches || !FINE.matches) return; tiltBound = true;
+  app.addEventListener("pointermove", e => { const a = e.target.closest && e.target.closest(".pc-a"); if (!a) return; const b = a.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5; a.style.setProperty("--tx", (x * 9).toFixed(2) + "deg"); a.style.setProperty("--ty", (-y * 9).toFixed(2) + "deg"); });
+  app.addEventListener("pointerout", e => { const a = e.target.closest && e.target.closest(".pc-a"); if (a && !a.contains(e.relatedTarget)) { a.style.removeProperty("--tx"); a.style.removeProperty("--ty"); } });
+}
 function fx() {
   app.querySelectorAll(".cv img").forEach(i => { if (i.complete) i.classList.add("ld"); });
-  if (IO) { IO.disconnect(); IO = null; } if (tiltOff) { tiltOff(); tiltOff = null; }
+  if (IO) { IO.disconnect(); IO = null; } if (tiltOff) { tiltOff(); tiltOff = null; } if (glOff) { glOff(); glOff = null; }
   const hero = app.querySelector(".hero");
   if (hero && !RM.matches && FINE.matches) {
     let raf = 0, x = 0, y = 0;
     const mv = e => { const b = hero.getBoundingClientRect(); x = ((e.clientX - b.left) / b.width - .5) * 2; y = ((e.clientY - b.top) / b.height - .5) * 2; if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero.style.setProperty("--mx", x.toFixed(3)); hero.style.setProperty("--my", y.toFixed(3)); }); };
     hero.addEventListener("pointermove", mv); tiltOff = () => hero.removeEventListener("pointermove", mv);
   }
+  if (hero && window.Hero3D) { try { glOff = Hero3D.mount(hero); } catch (e) { glOff = null; } }
+  tiltCards();
   if (RM.matches || !("IntersectionObserver" in window)) return;
   const els = app.querySelectorAll(".hero-t > *, .hero-p, .hs-h, .about-r > *, .pc, .svc-i, .tl li, .soc, .hs .row, .hs .cat, .hs .chips");
   IO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); IO.unobserve(en.target); } }), { rootMargin: "0px 0px -6% 0px", threshold: .05 });
@@ -162,7 +172,7 @@ function drawMenu(r = (location.hash || "#/home").slice(2).split("/")[0] || "hom
     : ISADMIN ? `<a href="admin.html" class="dash">Dashboard</a>${out}`
     : `<a href="#/account" class="${r === "account" && sub !== "requests" ? "on" : ""}">${L("حسابي", "My Account")}</a><a href="#/account/requests" class="${r === "account" && sub === "requests" ? "on" : ""}">${L("طلباتي", "My Requests")}</a>${out}`;
   $("#menu").innerHTML = `<div class="mn">${n}</div><div class="ac">${acct}</div>`;
-  const tn = $("#topnav"); if (tn) tn.innerHTML = nav.map(([k, a, e]) => `<a href="#/${k}" class="${r === k ? "on" : ""}"${r === k ? ' aria-current="page"' : ""}>${L(a, e)}</a>`).join("");
+  const tn = $("#topnav"); if (tn) tn.innerHTML = nav.map(([k, a, e]) => `<a href="#/${k}" class="${r === k ? "on" : ""}${k === "brief" ? " cta" : ""}"${r === k ? ' aria-current="page"' : ""}>${L(a, e)}</a>`).join("");
 }
 async function checkAdmin() {
   ISADMIN = false;
