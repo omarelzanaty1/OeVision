@@ -132,10 +132,18 @@ function render(key, page, G, ctx) {
   for (const s of page.sections) {
     if (s.hidden) continue; const d = s.data || {};
     if (s.type === "profile") {
-      const b = G.assets.banner, av = G.assets.avatar, lg = G.assets.logo, r = bannerRatio(b), bu = safeImg(b.url), lu = safeImg(lg.url), au = safeImg(av.url);
-      out.push(`<section class="pf" id="top" data-sec="${esc(s.id)}">${bu ? `<div class="cover" style="--cr:${r.d};--crm:${r.m}">${bu === "assets/banner.png" ? `<picture><source type="image/webp" srcset="assets/banner-1040.webp 1040w, assets/banner.webp 2080w" sizes="100vw"><img src="${esc(bu)}" style="${focusCss(b.focus)}" alt="" ${b.w ? `width="${+b.w}" height="${+b.h}"` : ""} fetchpriority="high" decoding="async"></picture>` : `<img src="${esc(bu)}" style="${focusCss(b.focus)}" alt="" ${b.w ? `width="${+b.w}" height="${+b.h}"` : ""} fetchpriority="high" decoding="async">`}</div>` : `<div class="cover none"></div>`}
-      <div class="wrap pf-b"><div class="pf-id">${lu ? `<img class="pf-logo" src="${esc(lu)}" alt="O.E.">` : ""}${au ? `<img class="pf-photo" src="${esc(au)}" style="${focusCss(av.focus).replace(/transform[^;]*;|transform-origin[^;]*;/g, "")}" alt="${esc(P(d.name))}">` : ""}</div>
-      <div class="pf-t"><div>${P(d.name) ? `<h1>${T2(d.name)}</h1>` : ""}${P(d.headline) ? `<p class="hl" dir="ltr">${T2(d.headline)}</p>` : ""}${P(d.location) ? `<p class="loc mu">${ICN.pin}<span dir="ltr">${T2(d.location)}</span></p>` : ""}</div>${btns(d.buttons, 1)}</div></div></section>`);
+      /* Hero. Default assets -> bundled portrait; an uploaded banner becomes the cinematic backdrop; an uploaded photo replaces the portrait. */
+      const b = G.assets.banner, av = G.assets.avatar, lg = G.assets.logo, bu = safeImg(b.url), lu = safeImg(lg.url), au = safeImg(av.url), dflt = bu === "assets/banner.png";
+      const words = String(P(d.name) || "").trim().split(/\s+/).filter(Boolean);
+      const nm = words.length ? words.map((w, i) => `<span class="w${i === words.length - 1 && words.length > 1 ? " ac" : ""}">${esc(w)}</span>`).join(" ") : "";
+      const ph = au ? `<img class="pf-photo" src="${esc(au)}" style="${focusCss(av.focus).replace(/transform[^;]*;|transform-origin[^;]*;/g, "")}" alt="${esc(P(d.name))}" width="560" height="640" fetchpriority="high" decoding="async">`
+        : dflt ? `<picture><source type="image/webp" srcset="assets/portrait-420.webp 260w, assets/portrait.webp 323w" sizes="(max-width:900px) 52vw, 320px"><img class="pf-photo" src="assets/portrait.webp" alt="${esc(P(d.name))}" width="323" height="560" fetchpriority="high" decoding="async"></picture>`
+        : bu ? `<img class="pf-photo" src="${esc(bu)}" style="${focusCss(b.focus)}" alt="${esc(P(d.name))}" ${b.w ? `width="${+b.w}" height="${+b.h}"` : ""} fetchpriority="high" decoding="async">` : "";
+      out.push(`<section class="pf hero" id="top" data-sec="${esc(s.id)}">${bu && !dflt ? `<div class="cover" aria-hidden="true"><img src="${esc(bu)}" style="${focusCss(b.focus)}" alt="" ${b.w ? `width="${+b.w}" height="${+b.h}"` : ""} decoding="async"></div>` : ""}
+      <div class="hero-bg" aria-hidden="true"><i class="hg hg1"></i><i class="hg hg2"></i></div>
+      <div class="wrap hero-in"><div class="hero-t">${lu ? `<img class="pf-logo" src="${esc(lu)}" alt="O.E.">` : ""}<p class="hero-k" dir="ltr">Creativity Meets Technology.</p>${nm ? `<h1 class="hero-n" aria-label="${esc(P(d.name))}">${nm}</h1>` : ""}${P(d.headline) ? `<p class="hl" dir="ltr">${T2(d.headline)}</p>` : ""}${P(d.location) ? `<p class="loc mu">${ICN.pin}<span dir="ltr">${T2(d.location)}</span></p>` : ""}${btns(d.buttons, 1)}</div>
+      ${ph ? `<figure class="hero-p"><div class="orb" aria-hidden="true"><i class="rg r1"></i><i class="rg r2"></i><i class="rg r3"></i></div><div class="hero-f">${ph}</div></figure>` : ""}</div>
+      <div class="hero-s" aria-hidden="true"><i></i>Scroll</div></section>`);
     } else if (s.type === "about") {
       const ps = para(d.body); if (!ps.length) continue;
       out.push(sec(s, `<div class="about-r">${ps.map((t, i) => `<p class="${i ? "mu" : "lead"}">${esc(t)}</p>`).join("")}</div>`));
@@ -151,7 +159,7 @@ function render(key, page, G, ctx) {
       out.push(sec(s, `<div class="svc">${it.map((x, i) => { const h = safeHref(x.href) || "#/brief"; return `<a class="svc-i" href="${esc(h)}"><span class="lbl">${ICONS[x.icon] ? LI(ICONS[x.icon]) : String(i + 1).padStart(2, "0")}</span><b>${T2(x.title)}</b>${P(x.desc) ? `<span class="mu">${T2(x.desc)}</span>` : ""}${ICN.up}</a>`; }).join("")}</div>`));
     } else if (s.type === "projects") {
       const list = ctx.projectList(d.category), more = ctx.projectsReady() && list.length && d.showAll !== false ? `<div class="row"><a class="btn gh" href="#/work">${L("عرض كل الأعمال", "View all work")} ${ICN.up}</a></div>` : "";
-      out.push(sec(s, ctx.projects(list, Math.max(1, Math.min(24, +d.limit || 6)), true) + more));
+      out.push(sec(s, ctx.projects(list, Math.max(1, Math.min(24, +d.limit || 6)), false) + more));
     } else if (s.type === "gallery") {
       const im = vis(d.images).filter(x => safeImg(x.url)); if (!im.length) continue;
       out.push(sec(s, `<div class="gal" style="--c:${Math.max(1, Math.min(4, +d.cols || 3))}">${im.map(x => `<figure><img loading="lazy" decoding="async" src="${esc(safeImg(x.url))}" alt="${esc(P(x.caption))}" ${x.w ? `width="${+x.w}" height="${+x.h}"` : ""}>${P(x.caption) ? `<figcaption class="mu">${T2(x.caption)}</figcaption>` : ""}</figure>`).join("")}</div>`));

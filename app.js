@@ -60,12 +60,13 @@ let B = { svc: null, step: 0, ans: {}, files: {}, err: "" };
 
 /* ---------- Views ---------- */
 const cnName = c => (c === "web" ? "Website Development" : "Graphic Design");
+const EAGER = () => ((location.hash || "#/home").slice(2).split("/")[0] === "work");
 function projBody(list, max, uni) {
   const cn = cnName; let body;
     if (PSTATE === "loading" || PSTATE === "idle") body = `<div class="grid wk" aria-busy="true" aria-label="${L("جارٍ التحميل", "Loading")}">${[0, 1, 2].map(() => `<div class="card sk-card"><div class="cv sk"></div><div class="p"><div class="sk" style="height:12px;width:40%"></div><div class="sk" style="height:16px;width:70%;margin-top:12px"></div></div></div>`).join("")}</div>`;
     else if (PSTATE === "error") body = `<div class="empty err" role="alert">${ICN.alert}<b>${L("تعذّر تحميل الأعمال حاليًا.", "Could not load projects right now.")}</b><button class="btn gh" data-act="retry">${L("إعادة المحاولة", "Try again")}</button></div>`;
     else if (!list.length) body = `<div class="empty">${ICN.folder}<b>${L("لا توجد أعمال منشورة حاليًا.", "No published projects yet.")}</b><span>${L("ستظهر المشاريع هنا فور نشرها.", "Projects will appear here as soon as they are published.")}</span></div>`;
-    else body = `<div class="grid wk${uni ? " uni" : ""}">${(max ? list.slice(0, max) : list).map((p, i) => `<article class="card pc"><a class="pc-a" href="#/work/${esc(p.slug || p.id)}"><span class="no">${String(i + 1).padStart(2, "0")}</span><div class="cv">${p.cover ? `<img loading="lazy" decoding="async" src="${esc(p.cover)}" style="${PV.coverStyle(p.focus)}" alt="${esc(P(p.title))}">` : ""}</div></a><div class="p"><small class="lbl">${cn(p.category)}</small><b>${esc(P(p.title))}</b><p class="mu pc-d">${esc(P(p.description))}</p><a class="btn gh sm" href="#/work/${esc(p.slug || p.id)}">${L("عرض التفاصيل", "View details")} ${ICN.up}</a></div></article>`).join("")}</div>`;
+    else body = `<div class="grid wk${uni ? " uni" : ""}">${(max ? list.slice(0, max) : list).map((p, i) => `<article class="card pc"><a class="pc-a" href="#/work/${esc(p.slug || p.id)}"><span class="no">${String(i + 1).padStart(2, "0")}</span><div class="cv">${p.cover ? `<img ${i < 2 && EAGER() ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" src="${esc(p.cover)}" style="${PV.coverStyle(p.focus)}" alt="${esc(P(p.title))}">` : ""}</div></a><div class="p"><small class="lbl">${cn(p.category)}</small><b>${esc(P(p.title))}</b><p class="mu pc-d">${esc(P(p.description))}</p><a class="btn gh sm" href="#/work/${esc(p.slug || p.id)}">${L("عرض التفاصيل", "View details")} ${ICN.up}</a></div></article>`).join("")}</div>`;
   return body;
 }
 
@@ -129,6 +130,28 @@ function field(f) {
 }
 const waText = svc => `${L("طلب جديد من الموقع", "New request from the website")}\n${L("الخدمة", "Service")}: ${P(svc)}\n` + svc.qs.filter(f => B.ans[f.id]).map(f => `${P(f)}: ${B.ans[f.id]}`).join("\n");
 
+
+/* ---------- Motion & image effects (all optional: the page is fully usable without them) ---------- */
+const RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
+const FINE = window.matchMedia ? matchMedia("(hover:hover) and (pointer:fine)") : { matches: false };
+let IO = null, tiltOff = null;
+document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld"); }, true);
+document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld", "bad"); }, true);
+function fx() {
+  app.querySelectorAll(".cv img").forEach(i => { if (i.complete) i.classList.add("ld"); });
+  if (IO) { IO.disconnect(); IO = null; } if (tiltOff) { tiltOff(); tiltOff = null; }
+  const hero = app.querySelector(".hero");
+  if (hero && !RM.matches && FINE.matches) {
+    let raf = 0, x = 0, y = 0;
+    const mv = e => { const b = hero.getBoundingClientRect(); x = ((e.clientX - b.left) / b.width - .5) * 2; y = ((e.clientY - b.top) / b.height - .5) * 2; if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero.style.setProperty("--mx", x.toFixed(3)); hero.style.setProperty("--my", y.toFixed(3)); }); };
+    hero.addEventListener("pointermove", mv); tiltOff = () => hero.removeEventListener("pointermove", mv);
+  }
+  if (RM.matches || !("IntersectionObserver" in window)) return;
+  const els = app.querySelectorAll(".hero-t > *, .hero-p, .hs-h, .about-r > *, .pc, .svc-i, .tl li, .soc, .hs .row, .hs .cat, .hs .chips");
+  IO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); IO.unobserve(en.target); } }), { rootMargin: "0px 0px -6% 0px", threshold: .05 });
+  els.forEach((el, i) => { el.classList.add("rv"); el.style.setProperty("--d", (i % 4) * 70 + "ms"); IO.observe(el); });
+}
+
 /* ---------- Router ---------- */
 const NAV = [["home", "الرئيسية", "Home"], ["work", "الأعمال", "Work"], ["brief", "Project Brief", "Project Brief"], ["contact", "تواصل", "Contact"]];
 /* The Dashboard link is a convenience only: ISADMIN comes from the database function is_admin(); real protection is RLS + the checks in admin.js. */
@@ -139,6 +162,7 @@ function drawMenu(r = (location.hash || "#/home").slice(2).split("/")[0] || "hom
     : ISADMIN ? `<a href="admin.html" class="dash">Dashboard</a>${out}`
     : `<a href="#/account" class="${r === "account" && sub !== "requests" ? "on" : ""}">${L("حسابي", "My Account")}</a><a href="#/account/requests" class="${r === "account" && sub === "requests" ? "on" : ""}">${L("طلباتي", "My Requests")}</a>${out}`;
   $("#menu").innerHTML = `<div class="mn">${n}</div><div class="ac">${acct}</div>`;
+  const tn = $("#topnav"); if (tn) tn.innerHTML = nav.map(([k, a, e]) => `<a href="#/${k}" class="${r === k ? "on" : ""}"${r === k ? ' aria-current="page"' : ""}>${L(a, e)}</a>`).join("");
 }
 async function checkAdmin() {
   ISADMIN = false;
@@ -165,7 +189,7 @@ function render() {
   if ((r === "work" || r === "home") && PSTATE === "idle") loadProjects().then(render);
   if (r === "account") { if (!USER) { app.innerHTML = `<div class="wrap"><h1 class="pt">${L("حسابي", "My Account")}</h1><div class="empty">${L("سجّل الدخول لعرض حسابك.", "Sign in to view your account.")}<div class="row" style="justify-content:center"><button class="btn" data-login="1">${L("تسجيل الدخول", "Login")}</button></div></div></div>`; return; } ACC = null; loadAccount(); }
   app.innerHTML = r === "account" ? views.account() : r === "work" && h[1] ? views.project(h[1]) : (views[r] || views.home)();
-  setMeta(r, h[1]);
+  setMeta(r, h[1]); fx();
   if (r === "account" && h[1] === "requests") { const q = document.getElementById("reqs"); if (q) q.scrollIntoView(); else window.scrollTo(0, 0); } else window.scrollTo(0, 0);
 }
 function collect(form) {
@@ -357,6 +381,8 @@ sideEl.addEventListener("click", e => { if (e.target.closest("a,[data-act=logout
 document.addEventListener("keydown", e => { if (e.key === "Escape" && sideEl.classList.contains("open")) setSide(false); });
 window.addEventListener("hashchange", () => { setSide(false); render(); });
 $("#yr").textContent = new Date().getFullYear();
+/* Start the project query immediately instead of waiting for the first render (removes one network round-trip from the critical path). */
+if ((location.hash || "#/home").slice(2).split("/")[0] in { "": 1, home: 1, work: 1 } && PSTATE === "idle") loadProjects().then(render);
 Promise.race([loadSite(), new Promise(r => setTimeout(r, 2500))]).then(() => { SITE_READY = true; render(); });
 if (sb) { let first = true, prev = null; sb.auth.onAuthStateChange((ev, session) => { if (ev === "PASSWORD_RECOVERY") { RECOVERY = true; USER = session?.user || null; setTimeout(openRecovery, 0); return; } const id = session?.user?.id || null; if (!first && id === prev) return; first = false; prev = id; USER = session?.user || null; if (USER) applyPending(); render(); checkAdmin(); }); } else render();
 })();
