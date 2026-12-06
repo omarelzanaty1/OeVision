@@ -109,7 +109,8 @@ const views = {
     if (PSTATE === "loading" || PSTATE === "idle") return `<div class="wrap"><h1 class="pt">${L("جارٍ التحميل", "Loading")}</h1><div class="empty" aria-busy="true">…</div></div>`;
     const p = PROJ.find(x => x.slug === id || x.id === id);
     if (!p) return `<div class="wrap"><h1 class="pt">${L("المشروع غير موجود", "Project not found")}</h1><div class="empty">${L("تأكد من الرابط أو عد لمعرض الأعمال.", "Check the link or go back to the work gallery.")}</div><div class="row" style="justify-content:center"><a class="btn gh" href="#/work">← ${L("العودة لمعرض الأعمال", "Back to Work")}</a></div></div>`;
-    return PV.render(p, { L, P, backHref: "#/work" });
+    const i = PROJ.indexOf(p), nx = PROJ.length > 1 ? PROJ[(i + 1) % PROJ.length] : null;
+    return PV.render(p, { L, P, backHref: "#/work" }) + (nx ? `<nav class="pv-next" aria-label="${L("المشروع التالي", "Next project")}"><a href="#/work/${esc(nx.slug || nx.id)}"><span class="lbl">${L("المشروع التالي", "Next project")}</span><b>${esc(P(nx.title))}</b>${ICN.up}</a></nav>` : "");
   },
   brief() { return B.step === 0 ? page("brief") : briefFlow({}); },
   account() {
@@ -134,7 +135,7 @@ const waText = svc => `${L("طلب جديد من الموقع", "New request fro
 /* ---------- Motion & image effects (all optional: the page is fully usable without them) ---------- */
 const RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
 const FINE = window.matchMedia ? matchMedia("(hover:hover) and (pointer:fine)") : { matches: false };
-let IO = null, tiltOff = null, glOff = null;
+let IO = null, tiltOff = null, glOff = null, LASTR = "";
 document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld"); }, true);
 document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld", "bad"); }, true);
 
@@ -199,7 +200,7 @@ function render() {
   if ((r === "work" || r === "home") && PSTATE === "idle") loadProjects().then(render);
   if (r === "account") { if (!USER) { app.innerHTML = `<div class="wrap"><h1 class="pt">${L("حسابي", "My Account")}</h1><div class="empty">${L("سجّل الدخول لعرض حسابك.", "Sign in to view your account.")}<div class="row" style="justify-content:center"><button class="btn" data-login="1">${L("تسجيل الدخول", "Login")}</button></div></div></div>`; return; } ACC = null; loadAccount(); }
   app.innerHTML = r === "account" ? views.account() : r === "work" && h[1] ? views.project(h[1]) : (views[r] || views.home)();
-  setMeta(r, h[1]); fx();
+  setMeta(r, h[1]); fx(); if (!RM.matches && LASTR !== r + "/" + (h[1] || "")) { app.classList.remove("pgin"); void app.offsetWidth; app.classList.add("pgin"); } LASTR = r + "/" + (h[1] || "");
   if (r === "account" && h[1] === "requests") { const q = document.getElementById("reqs"); if (q) q.scrollIntoView(); else window.scrollTo(0, 0); } else window.scrollTo(0, 0);
 }
 function collect(form) {
