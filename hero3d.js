@@ -42,7 +42,8 @@ const rotZ = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, 
 const trans = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
 const m3 = m => [m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]];
 
-function mount(hero) {
+function mount(hero, opts) {
+  const story = !!(opts && opts.story);   /* story mode: fragments assemble into the monogram as data-p goes 0 -> 1 (set by app.js from scroll) */
   const canvas = hero.querySelector("canvas.gl"); if (!canvas) return null;
   const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches, nav = navigator;
@@ -65,7 +66,8 @@ function mount(hero) {
   gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.useProgram(P);
 
   let W = 0, H = 0, raf = 0, vis = true, tabVis = !document.hidden, dead = false;
-  const st = { rx: 0, ry: 0, pulse: 0, last: 0, t0: performance.now() };
+  const st = { rx: 0, ry: 0, pulse: 0, last: 0, p: story ? 0 : 1, t0: performance.now() };
+  const SCAT = [[-3.4, 2.4, 1.6, 2.4, 1.6], [2.9, -2.6, -1, -2, 2.6], [.4, 3.2, .6, 3, -1.2], [-2.6, -2.7, 1.2, -2.6, 1], [3.6, 1.9, -1.6, 1.8, -2.4], [-.6, -.4, 3.2, -1, 2.8]];
   const size = () => { const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2); W = Math.max(2, Math.round(canvas.clientWidth * dpr)); H = Math.max(2, Math.round(canvas.clientHeight * dpr)); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } gl.viewport(0, 0, W, H); };
   function frame(now) {
     raf = 0; if (dead) return;
@@ -73,16 +75,17 @@ function mount(hero) {
     const mx = +hero.style.getPropertyValue("--mx") || 0, my = +hero.style.getPropertyValue("--my") || 0;
     const sc = Math.min(1, Math.max(0, (window.scrollY || 0) / Math.max(1, hero.offsetHeight)));
     const k = 1 - Math.exp(-dt * 5);
-    st.ry += ((RM ? -.42 : mx * .6 + Math.sin(t * .5) * .18 - sc * .9) - st.ry) * k; st.rx += ((RM ? .16 : my * .35 + .08 + Math.cos(t * .4) * .06) - st.rx) * k;
+    const tp = story ? (RM ? 1 : Math.min(1, Math.max(0, +hero.dataset.p || 0))) : 1; st.p += (tp - st.p) * (RM ? 1 : k); const q = Math.min(1, st.p / .6), as = story ? q * q * (3 - 2 * q) : 1;
+    st.ry += ((RM ? -.42 : (story ? Math.sin(t * .5) * .22 + (1 - as) * 1.1 : mx * .6 + Math.sin(t * .5) * .18 - sc * .9)) - st.ry) * k; st.rx += ((RM ? .16 : (story ? .1 + Math.cos(t * .4) * .05 : my * .35 + .08 + Math.cos(t * .4) * .06)) - st.rx) * k;
     st.pulse = Math.max(0, st.pulse - dt * .85);
-    const burst = st.pulse > 0 ? Math.sin(Math.PI * (1 - st.pulse)) : 0, asp = W / H, dist = Math.max(10, 6.7 / (.617 * asp)) + sc * 2;
-    const proj = persp(.62, asp, .1, 60), view = mul(trans(0, sc * .4 + 1.1, -dist), mul(rotX(st.rx), mul(rotY(st.ry), trans(.24, 0, 0))));
+    const burst = st.pulse > 0 ? Math.sin(Math.PI * (1 - st.pulse)) : 0, asp = W / H, dist = Math.max(10, 6.7 / (.617 * asp)) + (story ? 0 : sc * 2);
+    const proj = persp(.62, asp, .1, 60), view = mul(trans(0, story ? .2 : sc * .4 + 1.1, -dist - (story ? (1 - as) * 2.5 : 0)), mul(rotX(st.rx), mul(rotY(st.ry), trans(.24, 0, 0))));
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const R0 = mul(rotX(st.rx), rotY(st.ry));
-    spec.forEach(s => {
-      const e = burst * 2.2, ps = st.pulse > 0 ? (1 - st.pulse) * 6.2832 : 0;
-      const Rp = mul(rotX(s.spin[0] * ps * .5), mul(rotY(s.spin[1] * ps * .5), rotZ(0)));
-      const T = trans(s.at[0] + s.dir[0] * e, s.at[1] + s.dir[1] * e, s.at[2] + s.dir[2] * e);
+    spec.forEach((s, si) => {
+      const e = burst * 2.2, ps = st.pulse > 0 ? (1 - st.pulse) * 6.2832 : 0, sp = SCAT[si % 6], f = 1 - as;
+      const Rp = mul(rotX(s.spin[0] * ps * .5 + sp[3] * f), mul(rotY(s.spin[1] * ps * .5 + sp[4] * f), rotZ(story ? sp[3] * f * .5 : 0)));
+      const T = trans(s.at[0] + s.dir[0] * e + (sp[0] - s.at[0]) * f, s.at[1] + s.dir[1] * e + (sp[1] - s.at[1]) * f, s.at[2] + s.dir[2] * e + (sp[2] - s.at[2]) * f);
       gl.uniformMatrix4fv(uM, false, mul(proj, mul(view, mul(T, Rp)))); gl.uniformMatrix3fv(uR, false, m3(mul(R0, Rp)));
       gl.uniform3fv(uC, s.c);
       gl.bindBuffer(gl.ARRAY_BUFFER, s.vb); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);

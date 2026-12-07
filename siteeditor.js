@@ -6,7 +6,7 @@
 (() => {
 const { esc, SOCIALS, ICONS, socialHref, normalize, defaultPage, newSection, render: renderSec, ICON, bannerRatio, focusCss, uid, T } = SEC;
 const KEYS = [["home", "الرئيسية"], ["work", "الأعمال"], ["brief", "Project Brief"], ["contact", "التواصل"], ["global", "الصور والتواصل"]];
-const TYPES = { profile: "رأس الملف (Profile Header)", about: "نبذة عني (About Me)", skills: "المهارات والأدوات (Skills & Tools)", experience: "الخبرات (Experience)", education: "التعليم (Education)", services: "الخدمات (Services)", projects: "معرض المشاريع (Project Gallery)", gallery: "معرض صور (Image Gallery)", text: "قسم نصي (Text)", contact: "التواصل (Contact)", custom: "قسم محتوى مخصص (Custom)", core: "قسم أساسي" };
+const TYPES = { profile: "رأس الملف (Profile Header)", about: "نبذة عني (About Me)", vision: "كيف أرى التصميم (Vision)", process: "مراحل العمل (Process)", values: "لماذا تعمل معي (Why me)", skills: "المهارات والأدوات (Skills & Tools)", experience: "الخبرات (Experience)", education: "التعليم (Education)", services: "الخدمات (Services)", projects: "معرض المشاريع (Project Gallery)", gallery: "معرض صور (Image Gallery)", text: "قسم نصي (Text)", contact: "التواصل (Contact)", custom: "قسم محتوى مخصص (Custom)", core: "قسم أساسي" };
 const MAXSEC = 60, DRAFT = "site-drafts";
 /* Draft images live in the PRIVATE admin-only bucket "site-drafts" and are stored as "draft:<path>". Visitors can neither read that bucket
    nor render such a reference. Publishing copies them into the public bucket and rewrites the references to public URLs. */
@@ -58,6 +58,9 @@ const ITEM_NEW = {
   "experience.items": () => ({ id: uid(), title: T("", ""), org: T("", ""), start: "", end: "", present: false, desc: T("", ""), hidden: false }),
   "education.items": () => ({ id: uid(), title: T("", ""), org: T("", ""), start: "", end: "", present: false, desc: T("", ""), hidden: false }),
   "services.items": () => ({ id: uid(), title: T("", ""), desc: T("", ""), href: "#/brief", icon: "" }),
+  "vision.items": () => ({ id: uid(), title: T("", ""), desc: T("", ""), hidden: false }),
+  "process.items": () => ({ id: uid(), title: T("", ""), desc: T("", ""), hidden: false }),
+  "values.items": () => ({ id: uid(), title: T("", ""), desc: T("", ""), hidden: false }),
   "gallery.images": () => ({ id: uid(), url: "", w: 0, h: 0, caption: T("", ""), hidden: false }),
   "custom.buttons": () => ({ id: uid(), label: T("", ""), href: "", style: "or" }), "contact.buttons": () => ({ id: uid(), label: T("", ""), href: "", style: "or" }), "profile.buttons": () => ({ id: uid(), label: T("", ""), href: "", style: "or" })
 };
@@ -75,7 +78,7 @@ function form(s) {
   const t = (l, p) => bi(l, "d." + p, R), I = (l, p, a) => inp(l, "d." + p, R, a), SL = (l, p, o) => sel(l, "d." + p, R, o);
   const bt = list => items(s, list, "الأزرار", (x, b) => `${bi("نص الزر", b + ".label", R)}${inp("الرابط (#/work أو https://…)", b + ".href", R, { dir: "ltr" })}${sel("الشكل", b + ".style", R, [["or", "برتقالي"], ["gh", "بحدود"]])}`, { nohide: 1 });
   switch (s.type) {
-    case "profile": return `${t("الاسم", "name")}${t("العنوان الوظيفي", "headline")}${t("الموقع", "location")}${bt("buttons")}<p class="mu">البانر والشعار والصورة الشخصية من تبويب «الصور والتواصل».</p>`;
+    case "profile": return `${t("الاسم", "name")}${t("العنوان الوظيفي", "headline")}${bi("جملة تعريفية قصيرة (تظهر تحت العنوان)", "d.pitch", R, 1)}${t("الموقع", "location")}${bt("buttons")}<p class="mu">البانر والشعار والصورة الشخصية من تبويب «الصور والتواصل».</p>`;
     case "about": return `${t("العنوان", "title")}${bi("النص (افصل الفقرات بسطر فارغ؛ الأولى تظهر بخط أكبر)", "d.body", R, 1)}`;
     case "skills": return `${t("العنوان", "title")}${items(s, "items", "المهارات والأدوات", (x, b) => `${bi("الاسم", b + ".name", R)}${sel("الأيقونة", b + ".icon", R, ICON_OPTS)}${imgF("أو صورة بدل الأيقونة", b + ".image", R, 1)}${inp("التصنيف (اختياري)", b + ".category", R)}${bi("وصف (اختياري)", b + ".desc", R)}`)}`;
     case "experience": case "education": return `${t("العنوان", "title")}${items(s, "items", s.type === "experience" ? "الخبرات" : "التعليم", (x, b) => `${bi(s.type === "experience" ? "المسمى الوظيفي" : "الشهادة / التخصص", b + ".title", R)}${bi(s.type === "experience" ? "الشركة / المؤسسة" : "المؤسسة التعليمية", b + ".org", R)}<div class="two">${inp("البداية", b + ".start", R, { ph: "2022" })}${inp("النهاية", b + ".end", R, { ph: "2024" })}</div>${chk("حتى الآن", b + ".present", R)}${bi("التفاصيل", b + ".desc", R, 1)}`)}`;
@@ -83,7 +86,9 @@ function form(s) {
     case "projects": return `${t("العنوان", "title")}<div class="two">${I("عدد المشاريع المعروضة", "limit", { type: "number", min: 1, max: 24 })}${SL("التصنيف", "category", [["all", "الكل"], ["graphic", "Graphic Design"], ["web", "Website Development"]])}</div>${chk("إظهار زر «عرض كل الأعمال»", "d.showAll", R)}<p class="mu">تُعرض المشاريع المنشورة فقط، وتُدار من تبويب «الأعمال».</p>`;
     case "gallery": return `${t("العنوان", "title")}${SL("عدد الأعمدة", "cols", [[1, "1"], [2, "2"], [3, "3"], [4, "4"]])}${items(s, "images", "الصور", (x, b) => `${imgF("الصورة", b, R)}${bi("وصف (اختياري)", b + ".caption", R)}`)}`;
     case "text": return `${t("العنوان", "title")}${bi("النص", "d.body", R, 1)}`;
-    case "contact": return `${t("العنوان", "title")}${bt("buttons")}<p class="mu">روابط التواصل (Facebook / Instagram / WhatsApp / Email / Behance) من تبويب «الصور والتواصل».</p>`;
+    case "vision": case "process": return `${t("العنوان", "title")}${bi("جملة تمهيدية (اختياري)", "d.intro", R, 1)}${items(s, "items", s.type === "vision" ? "الخطوات (تُعرض بالترتيب مع حركة المجسّم)" : "المراحل", (x, b) => `${bi("العنوان", b + ".title", R)}${bi("الوصف", b + ".desc", R, 1)}`)}`;
+    case "values": return `${t("العنوان", "title")}${items(s, "items", "القيم", (x, b) => `${bi("العنوان", b + ".title", R)}${bi("الوصف", b + ".desc", R, 1)}`)}`;
+    case "contact": return `${t("العنوان", "title")}${bi("نص قصير تحت العنوان (اختياري)", "d.lead", R, 1)}${bt("buttons")}<p class="mu">روابط التواصل (Facebook / Instagram / WhatsApp / Email / Behance) من تبويب «الصور والتواصل».</p>`;
     case "custom": return `${t("العنوان", "title")}${bi("النص", "d.body", R, 1)}${imgF("صورة (اختياري)", "d.image", R)}${SL("موضع الصورة", "imageSide", [["start", "البداية"], ["end", "النهاية"]])}${bt("buttons")}`;
     case "core": return `<p class="mu">قسم أساسي يحافظ على وظيفة الصفحة (لا يُحذف ولا يُخفى). يمكنك تغيير عنوانه ووصفه وإضافة أقسام قبله أو بعده.</p>${t("العنوان", "title")}${bi("وصف (اختياري)", "d.desc", R, 1)}`;
   }

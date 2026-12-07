@@ -70,6 +70,22 @@ function projBody(list, max, uni) {
   return body;
 }
 
+/* Selected work on the home page: one distinct composition per project. Only documented fields are shown (nothing is inferred). */
+function spreadImgs(p) {
+  const out = [], add = u => { u = PV.httpsUrl(u) || (/^assets\//.test(u || "") ? u : ""); if (u && !out.includes(u)) out.push(u); };
+  add(p.cover); (p.images || []).forEach(add);
+  (p.blocks || []).forEach(b => { if (b && b.type === "image") add(b.url); if (b && b.type === "grid") (b.images || []).forEach(x => add(x && x.url)); });
+  return out.slice(0, 4);
+}
+function spreadBody(list, max) {
+  if (PSTATE !== "ready" || !list.length) return projBody(list, max, false);
+  return `<div class="spreads">${(max ? list.slice(0, max) : list).map((p, i) => {
+    const im = spreadImgs(p), href = `#/work/${esc(p.slug || p.id)}`, when = p.date ? String(p.date).slice(0, 4) : p.year ? String(p.year) : "";
+    const facts = [[L("النوع", "Type"), [cnName(p.category), p.field].filter(Boolean).join(" · ")], [L("العميل", "Client"), p.client], [L("السنة", "Year"), when], [L("الأدوات", "Built with"), (p.tools || []).join(" · ")]].filter(f => f[1]);
+    return `<article class="sp v${i % 3}"><a class="sp-a" href="${href}"><div class="sp-m"><div class="cv">${im[0] ? `<img loading="lazy" decoding="async" src="${esc(im[0])}" style="${PV.coverStyle(p.focus)}" alt="${esc(P(p.title))}">` : ""}</div>${im.slice(1).map((u, k) => `<div class="sp-x x${k + 1}"><img loading="lazy" decoding="async" src="${esc(u)}" alt=""></div>`).join("")}</div><div class="sp-t"><span class="no">${String(i + 1).padStart(2, "0")}</span><small class="lbl">${cnName(p.category)}</small><h3>${esc(P(p.title))}</h3>${P(p.description) ? `<p class="sp-d">${esc(P(p.description))}</p>` : ""}${facts.length ? `<dl class="sp-f">${facts.map(f => `<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join("")}</dl>` : ""}<span class="sp-go">${L("افتح المشروع", "Open project")} ${ICN.up}</span></div></a></article>`;
+  }).join("")}</div>`;
+}
+
 /* ---------- Editable pages (published content from site_content_published, else built-in defaults) ---------- */
 let SC = {};
 const G = () => SEC.normalize("global", SC.global, S);
@@ -77,7 +93,7 @@ function loadSite() {
   if (!sb) return Promise.resolve();
   return Promise.resolve(sb.from("site_content_published").select("key,content")).then(r => { if (r && !r.error && Array.isArray(r.data)) r.data.forEach(x => { SC[x.key] = x.content; }); }).catch(() => {});
 }
-const pctx = cat => ({ L, P, projectsReady: () => PSTATE === "ready", projectList: c => PROJ.filter(p => !c || c === "all" || p.category === c), projects: (list, max, uni) => projBody(list, max, uni),
+const pctx = cat => ({ L, P, projectsReady: () => PSTATE === "ready", projectList: c => PROJ.filter(p => !c || c === "all" || p.category === c), projects: (list, max, uni) => projBody(list, max, uni), spreads: (list, max) => spreadBody(list, max),
   core: (name, d) => name === "work" ? workCore(cat || "all", d) : name === "brief" ? briefFlow(d) : contactCore(d) });
 function page(key, cat) { return SEC.render(key, SEC.normalize(key, SC[key], S), G(), pctx(cat)); }
 function workCore(cat, d) {
@@ -136,8 +152,8 @@ const waText = svc => `${L("طلب جديد من الموقع", "New request fro
 const RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
 const FINE = window.matchMedia ? matchMedia("(hover:hover) and (pointer:fine)") : { matches: false };
 let IO = null, tiltOff = null, glOff = null, LASTR = "";
-document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld"); }, true);
-document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld", "bad"); }, true);
+document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv, .sp-x")) t.classList.add("ld"); }, true);
+document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv, .sp-x")) t.classList.add("ld", "bad"); }, true);
 
 /* project-plate cursor label (fine pointers only) + route progress rule */
 let curBound = false;
@@ -145,7 +161,7 @@ function cursorLabel() {
   if (curBound || RM.matches || !FINE.matches) return; curBound = true;
   const c = document.createElement("div"); c.className = "cur"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
   let raf = 0, x = 0, y = 0; const set = () => { raf = 0; c.style.transform = `translate3d(${x}px,${y}px,0)`; };
-  document.addEventListener("pointermove", e => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(set); const a = e.target.closest && e.target.closest(".pc-a"); if (a) { c.textContent = L("افتح", "View"); c.classList.add("on"); } else c.classList.remove("on"); });
+  document.addEventListener("pointermove", e => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(set); const a = e.target.closest && e.target.closest(".pc-a, .sp-a"); if (a) { c.textContent = L("افتح", "View"); c.classList.add("on"); } else c.classList.remove("on"); });
   document.addEventListener("pointerleave", () => c.classList.remove("on"));
 }
 function routeProg() {
@@ -154,7 +170,7 @@ function routeProg() {
   p.classList.remove("run"); void p.offsetWidth; p.classList.add("run");
 }
 function fx() {
-  app.querySelectorAll(".cv img").forEach(i => { if (i.complete) i.classList.add("ld"); });
+  app.querySelectorAll(".cv img, .sp-x img").forEach(i => { if (i.complete) i.classList.add("ld"); });
   if (IO) { IO.disconnect(); IO = null; } if (tiltOff) { tiltOff(); tiltOff = null; } if (glOff) { glOff(); glOff = null; }
   const hero = app.querySelector(".hero");
   if (hero && !RM.matches && FINE.matches) {
@@ -162,13 +178,52 @@ function fx() {
     const mv = e => { const b = hero.getBoundingClientRect(); x = ((e.clientX - b.left) / b.width - .5) * 2; y = ((e.clientY - b.top) / b.height - .5) * 2; if (!raf) raf = requestAnimationFrame(() => { raf = 0; hero.style.setProperty("--mx", x.toFixed(3)); hero.style.setProperty("--my", y.toFixed(3)); }); };
     hero.addEventListener("pointermove", mv); tiltOff = () => hero.removeEventListener("pointermove", mv);
   }
-  if (hero && window.Hero3D) { try { glOff = Hero3D.mount(hero); } catch (e) { glOff = null; } }
+  const offs = [];
+  if (hero && window.Hero3D) { try { const d = Hero3D.mount(hero); if (d) offs.push(d); } catch (e) {} }
+  /* Chapter 02: the monogram assembles as the visitor scrolls (sticky stage); static list under reduced motion */
+  const vs = app.querySelector(".vs");
+  if (vs) {
+    const n = +vs.dataset.n || 1, lis = [...vs.querySelectorAll(".vs-steps li")]; let raf = 0, cur = -1;
+    const upd = () => { raf = 0; const r = vs.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight), p = Math.min(1, Math.max(0, -r.top / span)), k = Math.min(n - 1, Math.floor(p * n * .999)); vs.dataset.p = p.toFixed(3); if (k !== cur) { cur = k; lis.forEach((li, i) => li.classList.toggle("on", i === k)); } };
+    if (RM.matches) vs.classList.add("static"); else { const on = () => { if (!raf) raf = requestAnimationFrame(upd); }; addEventListener("scroll", on, { passive: true }); addEventListener("resize", on); offs.push(() => { removeEventListener("scroll", on); removeEventListener("resize", on); }); upd(); }
+    if (window.Hero3D) { try { const d = Hero3D.mount(vs, { story: true }); if (d) offs.push(d); } catch (e) {} }
+  }
+  /* Chapter 07: the finished monogram closes the story */
+  const cta = app.querySelector(".cta");
+  if (cta && window.Hero3D) { cta.dataset.p = "1"; try { const d = Hero3D.mount(cta, { story: true }); if (d) offs.push(d); } catch (e) {} }
+  /* depth: secondary project images drift against the page */
+  const sps = [...app.querySelectorAll(".sp")];
+  if (sps.length && !RM.matches) {
+    let raf = 0; const par = () => { raf = 0; sps.forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; el.style.setProperty("--p", Math.max(-1, Math.min(1, ((r.top + r.height / 2) - innerHeight / 2) / (innerHeight / 2 + r.height / 2))).toFixed(3)); }); };
+    const on = () => { if (!raf) raf = requestAnimationFrame(par); }; addEventListener("scroll", on, { passive: true }); offs.push(() => removeEventListener("scroll", on)); par();
+  }
+  glOff = () => offs.forEach(f => { try { f(); } catch (e) {} });
   cursorLabel();
   if (RM.matches || !("IntersectionObserver" in window)) return;
-  const els = app.querySelectorAll(".hero-t > :not(.hero-n), .hero-p, .hs-h, .about-r > *, .pc, .svc-i, .tl li, .soc, .hs .row, .hs .cat, .hs .chips");
+  const els = app.querySelectorAll(".hero-t > :not(.hero-n), .hero-p, .hs-h, .intro, .about-r > *, .pc, .sp-t, .vals li, .cap, .pr, .cta-t > *, .tl li, .soc, .hs .row, .hs .cat, .hs .chips");
   IO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); IO.unobserve(en.target); } }), { rootMargin: "0px 0px -6% 0px", threshold: .05 });
   els.forEach((el, i) => { el.classList.add("rv"); el.style.setProperty("--d", (i % 4) * 70 + "ms"); IO.observe(el); });
 }
+
+/* capability + process tabs, chapter jump (delegated; bound once) */
+const PSTEPS = ["dots", "lines", "guides", "mark", "frame", "polish"];
+function pickTab(list, i) {
+  const tabs = [...list.querySelectorAll('[role="tab"]')]; if (!tabs[i]) return; tabs.forEach((t, k) => { t.classList.toggle("on", k === i); t.setAttribute("aria-selected", k === i ? "true" : "false"); t.tabIndex = k === i ? 0 : -1; });
+  const root = list.closest(".cap, .pr"); if (!root) return;
+  root.querySelectorAll(".cap-i, .pr-c").forEach((el, k) => el.classList.toggle("on", k === i));
+  if (root.classList.contains("pr")) { root.dataset.step = i; root.querySelectorAll(".pg").forEach(g => { const sidx = +g.dataset.s, st = i % 6; g.classList.toggle("on", sidx <= st); g.classList.toggle("dim", (sidx <= 1 && st >= 2) || (sidx === 2 && st >= 3)); }); }
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (g) { const t = document.getElementById(g.dataset.go); if (t) t.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" }); return; }
+  const b = e.target.closest(".cap-b, .pr-t"); if (b) pickTab(b.parentElement, +b.dataset.i);
+});
+document.addEventListener("pointerover", e => { if (!FINE.matches) return; const b = e.target.closest && e.target.closest(".cap-b"); if (b && !b.classList.contains("on")) pickTab(b.parentElement, +b.dataset.i); });
+document.addEventListener("keydown", e => {
+  const t = e.target.closest && e.target.closest('[role="tab"]'); if (!t || !/Arrow|Home|End/.test(e.key)) return;
+  const tabs = [...t.parentElement.querySelectorAll('[role="tab"]')], i = tabs.indexOf(t), rtl = document.documentElement.dir === "rtl";
+  let n = i; if (e.key === "ArrowDown" || e.key === (rtl ? "ArrowLeft" : "ArrowRight")) n = (i + 1) % tabs.length; else if (e.key === "ArrowUp" || e.key === (rtl ? "ArrowRight" : "ArrowLeft")) n = (i - 1 + tabs.length) % tabs.length; else if (e.key === "Home") n = 0; else if (e.key === "End") n = tabs.length - 1;
+  e.preventDefault(); pickTab(t.parentElement, n); tabs[n].focus();
+});
 
 /* ---------- Router ---------- */
 const NAV = [["home", "الرئيسية", "Home"], ["work", "الأعمال", "Work"], ["brief", "Project Brief", "Project Brief"], ["contact", "تواصل", "Contact"]];

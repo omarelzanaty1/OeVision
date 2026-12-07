@@ -67,7 +67,7 @@ function defaultGlobal(site) {
 function newSection(type) {
   const base = { id: uid(), type, hidden: false };
   const D = {
-    profile: { name: T("Omar Elzanaty", "Omar Elzanaty"), headline: T("Visual Identity Designer & Web Developer", "Visual Identity Designer & Web Developer"), location: T("Egypt", "Egypt"), buttons: [{ id: uid(), label: T("أعمالي", "My Work"), href: "#/work", style: "or" }, { id: uid(), label: T("Project Brief", "Project Brief"), href: "#/brief", style: "gh" }] },
+    profile: { name: T("Omar Elzanaty", "Omar Elzanaty"), headline: T("Visual Identity Designer & Web Developer", "Visual Identity Designer & Web Developer"), location: T("Egypt", "Egypt"), pitch: T("", ""), buttons: [{ id: uid(), label: T("أعمالي", "My Work"), href: "#/work", style: "or" }, { id: uid(), label: T("Project Brief", "Project Brief"), href: "#/brief", style: "gh" }] },
     about: { title: T("نبذة عني", "About Me"), body: T("", "") },
     skills: { title: T("المهارات والأدوات", "Skills & Tools"), items: [] },
     experience: { title: T("الخبرات", "Experience"), items: [] },
@@ -76,7 +76,10 @@ function newSection(type) {
     projects: { title: T("أعمال مختارة", "Selected Work"), limit: 6, category: "all", showAll: true },
     gallery: { title: T("معرض صور", "Image Gallery"), cols: 3, images: [] },
     text: { title: T("", ""), body: T("", "") },
-    contact: { title: T("تواصل معي", "Contact"), buttons: [{ id: uid(), label: T("أرسل رسالة", "Send a message"), href: "#/contact", style: "or" }, { id: uid(), label: T("Project Brief", "Project Brief"), href: "#/brief", style: "gh" }] },
+    vision: { title: T("كيف أرى التصميم", "How I see design"), intro: T("", ""), items: [] },
+    process: { title: T("كيف تتحول الفكرة إلى واقع", "How an idea becomes real"), intro: T("", ""), items: [] },
+    values: { title: T("لماذا تعمل معي", "Why work with me"), items: [] },
+    contact: { title: T("تواصل معي", "Contact"), lead: T("", ""), buttons: [{ id: uid(), label: T("أرسل رسالة", "Send a message"), href: "#/contact", style: "or" }, { id: uid(), label: T("Project Brief", "Project Brief"), href: "#/brief", style: "gh" }] },
     custom: { title: T("", ""), body: T("", ""), image: { url: "", w: 0, h: 0 }, imageSide: "start", buttons: [] }
   };
   return { ...base, data: D[type] || {} };
@@ -86,15 +89,44 @@ function defaultPage(key, site) {
   if (key === "global") return defaultGlobal(site);
   if (key === "home") {
     const s = t => newSection(t), mk = (t, id, f) => { const x = s(t); x.id = id; if (f) f(x.data); return x; };
+    const it = (a, b) => ({ id: uid(), title: T(a[0], a[1]), desc: T(b[0], b[1]) });
     return { sections: [
-      mk("profile", "h-profile"),
+      mk("profile", "h-profile", d => { d.pitch = T("أحوّل فكرة مشروعك إلى هوية يتعرّف عليها الناس، وإلى موقع يعمل فعلًا.", "I turn business ideas into identities people recognise, and websites that work."); }),
       mk("about", "h-about", d => { d.body = T("أنا عمر الزناتي، مصمم هويات بصرية ومطور مواقع إلكترونية من مصر. أعمل على تحويل الأفكار إلى هويات بصرية مميزة وتجارب رقمية احترافية، من خلال الجمع بين الإبداع والتصميم والتكنولوجيا.\n\nهدفي هو مساعدة العلامات التجارية والأفراد على بناء حضور قوي ومميز، سواء من خلال تصميم هوية بصرية متكاملة أو تطوير موقع إلكتروني يعكس قيمة المشروع ويحقق أهدافه.", "I'm Omar Elzanaty, a visual identity designer and web developer from Egypt. I turn ideas into distinctive visual identities and professional digital experiences by combining creativity, design and technology.\n\nMy goal is to help brands and individuals build a strong, memorable presence, whether through a complete visual identity or a website that reflects the value of the project and achieves its goals."); }),
+      mk("vision", "h-vision", d => {
+        d.intro = T("التصميم ليس زينة. هو الطريقة التي تتحول بها الفكرة إلى شيء يفهمه الناس ويثقون به.", "Design isn't decoration. It's how an idea becomes something people understand and trust.");
+        d.items = [it(["الفكرة", "Idea"], ["كل مشروع يبدأ بشيء غير واضح: اسم، أو إحساس، أو حاجة لا شكل لها بعد.", "Every project starts as something unclear: a name, a feeling, a need with no shape yet."]),
+          it(["الاستراتيجية", "Strategy"], ["لمن هذا العمل؟ بماذا يجب أن يشعروا؟ وماذا نريدهم أن يفعلوا بعده؟", "Who is it for, what should they feel, and what should they do next?"]),
+          it(["التواصل البصري", "Visual communication"], ["الشكل واللون والخط تقول المعنى قبل أن تُقرأ كلمة واحدة.", "Shape, colour and type say it before a single word is read."]),
+          it(["الهوية", "Identity"], ["حين تتكرر هذه القرارات باتساق، تصبح علامة يتعرّف عليها الناس.", "Repeated consistently, those choices become a brand people recognise."]),
+          it(["التجربة", "Experience"], ["على الشاشة يجب أن تكون الهوية سهلة الاستخدام: واضحة وسريعة وتدفع للخطوة التالية.", "On a screen, identity has to be usable: clear, quick, and easy to act on."]),
+          it(["التقنية", "Technology"], ["الكود هو ما يجعلها حقيقية، وما يسمح لها بأن تكبر.", "Code is what makes it real, and what lets it grow."])]; }),
+      mk("services", "h-services", d => {
+        const V = [["إنشاء علامة بسيطة يسهل تذكّرها، وتعمل بنفس الوضوح على أيقونة صغيرة وعلى لافتة كبيرة.", "A simple, memorable mark that works as clearly on a tiny icon as on a sign."], ["ألوان وخطوط وقواعد تجعل كل ما تنشره يبدو من علامة واحدة.", "Colours, type and rules that make everything you publish look like one brand."], ["موقع واضح وسهل الاستخدام، من الشاشة الأولى حتى نموذج التواصل.", "A clear, easy-to-use website, from the first screen to the contact form."], ["منشورات ومطبوعات وعروض توصل فكرة واحدة بنظرة واحدة.", "Posts, print and presentations that deliver one idea at a glance."]];
+        d.title = T("ماذا أصنع لك", "What I create for you");
+        d.items = SERVICES.map((x, i) => ({ id: uid(), title: T(x[0], x[1]), desc: T(V[i][0], V[i][1]), href: "#/brief", icon: "" })); }),
+      mk("process", "h-process", d => {
+        d.intro = T("هذه مراحل عمل، لا منهجية جاهزة. تتغير بحسب المشروع.", "These are stages of work, not a fixed methodology. They shift with the project.");
+        d.items = [it(["اكتشف", "Discover"], ["أبدأ بالاستماع: مشروعك وجمهورك وما جرّبته وما تريده.", "I start by listening: your business, your audience, what you've tried and what you want."]),
+          it(["افهم", "Understand"], ["أحوّل الحديث إلى بريف قصير وواضح نتفق عليه.", "I turn the conversation into a short, clear brief we both agree on."]),
+          it(["تصوّر", "Conceptualize"], ["اتجاهات ورسومات أولية قبل أي تلميع.", "Directions and rough sketches before anything is polished."]),
+          it(["صمّم", "Design"], ["الاتجاه المختار يصبح العمل الحقيقي: هوية وتخطيطات وشاشات.", "The chosen direction becomes the real work: identity, layouts, screens."]),
+          it(["ابنِ", "Build"], ["في المواقع أطوّر ما صمّمته بنفسي، فيخرج الناتج مطابقًا للتصميم.", "For websites I build what I designed, so the result matches the design."]),
+          it(["حسّن", "Refine"], ["مراجعة وتعديل وتجهيز الملفات، وتسليم ما يمكنك استخدامه فعلًا.", "Review, adjust, prepare the files, and hand over what you can actually use."])]; }),
+      mk("projects", "h-projects", d => { d.title = T("أعمال تشهد على ما أقدّمه", "Work that shows it"); }),
       mk("skills", "h-skills", d => { d.items = (site.skills || []).map(x => ({ id: uid(), name: T(x.ar || "", x.en || ""), icon: "", image: "", desc: T("", ""), category: x.group || "", hidden: false })); }),
-      mk("projects", "h-projects"),
       mk("experience", "h-exp", d => { d.items = (site.experience || []).map(x => ({ id: uid(), title: x.title || T("", ""), org: x.org || T("", ""), start: x.period || "", end: "", present: false, desc: x.desc || T("", ""), hidden: false })); }),
       mk("education", "h-edu", d => { d.items = (site.education || []).map(x => ({ id: uid(), title: x.title || T("", ""), org: x.org || T("", ""), start: x.period || "", end: "", present: false, desc: x.desc || T("", ""), hidden: false })); }),
-      mk("services", "h-services", d => { d.items = SERVICES.map(x => ({ id: uid(), title: T(x[0], x[1]), desc: T("", ""), href: "#/brief", icon: "" })); }),
-      mk("contact", "h-contact")
+      mk("values", "h-values", d => {
+        d.items = [it(["التفكير الإبداعي", "Creative thinking"], ["أبدأ من الفكرة لا من القالب. يجب أن يجيب الشعار أو الموقع أولًا عن سؤال واحد: ما هذا النشاط؟ من نظرة واحدة.", "I start from the idea, not the template. A logo or a site should first answer one question: what is this business, at a glance?"]),
+          it(["الانتباه للتفاصيل", "Attention to detail"], ["المسافات والمحاذاة وتجهيز الملفات وشعور الزر حين تضغط عليه. التفاصيل الصغيرة هي ما يجعل العمل يبدو منتهيًا.", "Spacing, alignment, file preparation, how a button feels when you press it. Small things are what make work look finished."]),
+          it(["فهم العلاقة بين التصميم والعمل", "Design that understands business"], ["أسأل ماذا يجب أن يفعل التصميم لك: يبيع أو يشرح أو يُتذكَّر. ثم أصمّم نحو ذلك.", "I ask what the design has to do for you: sell, explain, be remembered. Then I design toward that."]),
+          it(["الإبداع مع التقنية", "Creativity with technology"], ["أصمّم وأبرمج. ما أرسمه هو ما يُبنى، فلا يضيع شيء بين التصميم والموقع الفعلي.", "I design and I build. What I draw is what gets built, so nothing is lost between the mockup and the live site."]),
+          it(["عمل له هدف", "Purposeful work"], ["لكل قرار سبب أستطيع شرحه لك. وما لا يستحق مكانه يُحذف.", "Every decision has a reason I can explain to you. What doesn't earn its place goes."])]; }),
+      mk("contact", "h-contact", d => {
+        d.title = T("عندك فكرة؟ لنحوّلها إلى واقع.", "Have an idea? Let's make it real.");
+        d.lead = T("صِف مشروعك في الـ Project Brief، أو أرسل لي رسالة مباشرة.", "Describe your project in the brief, or just send me a message.");
+        d.buttons = [{ id: uid(), label: T("ابدأ مشروعًا", "Start a Project"), href: "#/brief", style: "or" }, { id: uid(), label: T("أرسل رسالة", "Send a message"), href: "#/contact", style: "gh" }]; })
     ] };
   }
   const core = { work: ["w-core", T("الأعمال", "Work")], brief: ["b-core", T("Project Brief", "Project Brief")], contact: ["c-core", T("تواصل معي", "Contact")] }[key];
@@ -106,6 +138,22 @@ function normalize(key, c, site) {
   if (!c || !Array.isArray(c.sections)) return defaultPage(key, site);
   return { sections: c.sections.filter(s => s && typeof s === "object" && typeof s.type === "string").map(s => ({ ...s, id: String(s.id || uid()), hidden: !!s.hidden, data: s.data && typeof s.data === "object" ? s.data : {} })) };
 }
+
+/* ---------- story art (inline SVG, decorative; the copy next to it carries the meaning) ---------- */
+const MARK = '<circle cx="132" cy="150" r="52" fill="none" stroke="#F79321" stroke-width="28"/><g fill="#EFEAE0"><rect x="236" y="98" width="26" height="104"/><rect x="236" y="98" width="62" height="26"/><rect x="236" y="137" width="48" height="26"/><rect x="236" y="176" width="62" height="26"/></g><rect x="196" y="186" width="14" height="14" fill="#15130F"/>';
+const PROC_ART = `<svg class="pr-art" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
+<g class="pg dots on" data-s="0"><circle cx="60" cy="70" r="5"/><circle cx="130" cy="40" r="3"/><circle cx="210" cy="90" r="6"/><circle cx="300" cy="50" r="4"/><circle cx="350" cy="120" r="5"/><circle cx="90" cy="170" r="4"/><circle cx="170" cy="210" r="6"/><circle cx="260" cy="180" r="3"/><circle cx="330" cy="240" r="5"/><circle cx="50" cy="250" r="3"/><circle cx="240" cy="260" r="4"/><circle cx="130" cy="120" r="3"/></g>
+<g class="pg lines" data-s="1"><path d="M60 70 130 120 210 90 300 50M210 90 260 180 350 120M130 120 90 170 170 210 260 180M170 210 240 260 330 240"/></g>
+<g class="pg guides" data-s="2"><circle cx="132" cy="150" r="52"/><circle cx="132" cy="150" r="38"/><path d="M236 98h62M236 98v104M236 137h48M236 176h62M20 150h360M200 30v240"/></g>
+<g class="pg mark" data-s="3">${MARK}</g>
+<g class="pg frame" data-s="4"><rect x="20" y="20" width="360" height="260"/><path d="M20 46h360M40 250h120M40 262h80"/><circle cx="36" cy="33" r="4"/><circle cx="50" cy="33" r="4"/><rect class="btn-s" x="300" y="240" width="60" height="22"/></g>
+<g class="pg polish" data-s="5"><path d="M132 78v144M80 150h240M298 98v-14M262 98v-14"/><circle class="ok-s" cx="350" cy="66" r="16"/><path class="ok-t" d="m342 66 6 6 11-13"/></g></svg>`;
+const CAP_ART = [
+  `<svg viewBox="0 0 320 240" aria-hidden="true" focusable="false"><circle cx="110" cy="112" r="68" fill="none" stroke="#15130F" stroke-width="1.5" stroke-dasharray="4 5"/><circle cx="110" cy="112" r="46" fill="none" stroke="#F79321" stroke-width="26"/><rect x="196" y="92" width="22" height="82" fill="#0F72BA"/><rect x="196" y="92" width="52" height="22" fill="#0F72BA"/><rect x="196" y="122" width="40" height="22" fill="#0F72BA"/><rect x="196" y="152" width="52" height="22" fill="#0F72BA"/><rect x="40" y="196" width="14" height="14" fill="#15130F"/><rect x="66" y="188" width="30" height="30" fill="#15130F"/><circle cx="110" cy="203" r="0"/></svg>`,
+  `<svg viewBox="0 0 320 240" aria-hidden="true" focusable="false"><circle cx="70" cy="70" r="40" fill="#F79321"/><rect x="110" y="30" width="80" height="80" fill="#0F72BA"/><rect x="200" y="30" width="80" height="80" fill="#15130F"/><text x="40" y="190" font-family="Bricolage Grotesque,sans-serif" font-weight="700" font-size="84" fill="#15130F">Aa</text><path d="M180 150h100M180 170h70M180 190h90" stroke="#15130F" stroke-width="3"/></svg>`,
+  `<svg viewBox="0 0 320 240" aria-hidden="true" focusable="false"><rect x="30" y="30" width="260" height="180" fill="none" stroke="#15130F" stroke-width="2"/><path d="M30 56h260" stroke="#15130F" stroke-width="2"/><circle cx="46" cy="43" r="4" fill="#15130F"/><circle cx="60" cy="43" r="4" fill="#15130F"/><path d="M52 90h70M72 110h110M72 130h60M52 150h90" stroke="#0F72BA" stroke-width="6"/><path d="M200 90h60M210 110h50M200 130h40" stroke="#F79321" stroke-width="6"/><text x="196" y="190" font-family="Bricolage Grotesque,sans-serif" font-weight="700" font-size="34" fill="#15130F">&lt;/&gt;</text></svg>`,
+  `<svg viewBox="0 0 320 240" aria-hidden="true" focusable="false"><rect x="60" y="24" width="150" height="192" fill="#0F72BA"/><circle cx="170" cy="90" r="46" fill="#F79321"/><rect x="60" y="150" width="150" height="14" fill="#EFEAE0"/><rect x="60" y="174" width="96" height="14" fill="#EFEAE0"/><rect x="190" y="130" width="86" height="86" fill="#15130F"/><path d="m190 216 43-60 43 60z" fill="#EFEAE0"/></svg>`
+];
 
 /* ---------- rendering ---------- */
 const ratioCss = r => String(r).replace("/", " / ");
@@ -119,13 +167,13 @@ function socialLinks(G) { return SOCIALS.map(([k, n]) => { const l = (G.links ||
 const socHtml = list => list.length ? `<div class="soc">${list.map(x => `<a href="${esc(x.href)}" ${x.k === "email" ? "" : 'target="_blank" rel="noopener"'} aria-label="${x.n}">${ICON[x.k]}<span>${x.n}</span></a>`).join("")}</div>` : "";
 
 function render(key, page, G, ctx) {
-  const { L, P } = ctx, T2 = o => esc(P(o)), id = { profile: "top", about: "about", skills: "skills", projects: "selected-work", experience: "experience", education: "education", services: "services", contact: "contact" };
+  const { L, P } = ctx, T2 = o => esc(P(o)), id = { profile: "top", about: "about", vision: "vision", process: "process", values: "values", skills: "skills", projects: "selected-work", experience: "experience", education: "education", services: "services", contact: "contact" };
   let n = 0;
   const btns = (arr, mt = 0) => { const b = (arr || []).map(x => ({ ...x, href: safeHref(x.href) })).filter(x => x.href && P(x.label)); return b.length ? `<div class="row"${mt ? "" : ' style="margin-top:0"'}>${b.map(x => `<a class="btn ${x.style === "gh" ? "gh" : "or"}" href="${esc(x.href)}">${T2(x.label)}</a>`).join("")}</div>` : ""; };
   const head = (num, t) => `<div class="hs-h"><span class="lbl">${num}</span>${P(t) ? `<h2>${T2(t)}</h2>` : ""}</div>`;
   const para = o => String(P(o) || "").split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
   const vis = a => (a || []).filter(x => x && !x.hidden);
-  const sec = (s, inner, o = {}) => { n++; const num = String(n).padStart(2, "0"); return `<section class="hs" id="${esc(o.id || id[s.type] || "s-" + s.id)}" data-sec="${esc(s.id)}"><div class="wrap">${o.nohead ? "" : head(num, s.data.title)}${inner}</div></section>`; };
+  const sec = (s, inner, o = {}) => { n++; const num = String(n).padStart(2, "0"); return `<section class="hs${o.cls ? " " + o.cls : ""}" id="${esc(o.id || id[s.type] || "s-" + s.id)}" data-sec="${esc(s.id)}"><div class="wrap">${o.nohead ? "" : head(num, s.data.title)}${o.intro && P(s.data.intro) ? `<p class="intro">${esc(P(s.data.intro))}</p>` : ""}${inner}</div></section>`; };
   const period = x => { const a = String(x.start || "").trim(), b = x.present ? L("حتى الآن", "Present") : String(x.end || "").trim(); return a && b ? `${esc(a)} – ${esc(b)}` : esc(a || b); };
   const tl = arr => `<ol class="tl">${arr.map(x => `<li><b>${T2(x.title)}</b><span class="mu">${[P(x.org) ? T2(x.org) : "", period(x)].filter(Boolean).join(" · ")}</span>${P(x.desc) ? `<p class="mu">${T2(x.desc)}</p>` : ""}</li>`).join("")}</ol>`;
   const out = [];
@@ -142,12 +190,21 @@ function render(key, page, G, ctx) {
         : bu ? `<img class="pf-photo" src="${esc(bu)}" style="${focusCss(b.focus)}" alt="${esc(P(d.name))}" ${b.w ? `width="${+b.w}" height="${+b.h}"` : ""} fetchpriority="high" decoding="async">` : "";
       out.push(`<section class="pf hero" id="top" data-sec="${esc(s.id)}">${bu && !dflt ? `<div class="cover" aria-hidden="true"><img src="${esc(bu)}" style="${focusCss(b.focus)}" alt="" ${b.w ? `width="${+b.w}" height="${+b.h}"` : ""} decoding="async"></div>` : ""}
       <div class="wrap hero-in"><div class="hx-top">${lu ? `<img class="pf-logo" src="${esc(lu)}" alt="O.E." width="40" height="40">` : ""}<span class="live" dir="ltr">Creativity Meets Technology.</span>${P(d.location) ? `<span class="loc" dir="ltr">${T2(d.location)}</span>` : ""}<span>${L("استوديو · أعمال مختارة", "Studio · Selected work")}</span></div>
-      <div class="hero-t">${nm ? `<h1 class="hero-n" aria-label="${esc(P(d.name))}">${nm}</h1>` : ""}${P(d.headline) ? `<p class="hl" dir="ltr">${T2(d.headline)}</p>` : ""}${btns(d.buttons, 1)}</div>
+      <div class="hero-t">${nm ? `<h1 class="hero-n" aria-label="${esc(P(d.name))}">${nm}</h1>` : ""}${P(d.headline) ? `<p class="hl" dir="ltr">${T2(d.headline)}</p>` : ""}${P(d.pitch) ? `<p class="pitch">${T2(d.pitch)}</p>` : ""}${btns(d.buttons, 1)}<button type="button" class="cue" data-go="vision"><i aria-hidden="true"></i>${L("شاهد كيف أفكّر", "See how I think")}</button></div>
       <figure class="hero-p"><div class="hero-st"><canvas class="gl" aria-hidden="true"></canvas><div class="mono-fb" aria-hidden="true" dir="ltr">O<b>.</b>E</div>${ph ? `<div class="hero-f">${ph}</div>` : ""}<span class="tag" aria-hidden="true">Fig. 01</span></div><figcaption><span>${L("الشعار ثلاثي الأبعاد", "O.E monogram")}</span><span>${L("حرّك المؤشر أو المس المجسّم", "Move or tap the monogram")}</span></figcaption></figure></div>
       <div class="mq" aria-hidden="true"><div class="mq-t">${"<span>Creativity Meets Technology</span><b>✺</b>".repeat(6)}</div></div></section>`);
     } else if (s.type === "about") {
       const ps = para(d.body); if (!ps.length) continue;
-      out.push(sec(s, `<div class="about-r">${ps.map((t, i) => `<p class="${i ? "mu" : "lead"}">${esc(t)}</p>`).join("")}</div>`));
+      out.push(sec(s, `<div class="about-r">${ps.map((t, i) => `<p class="${i ? "mu" : "lead"}">${esc(t)}</p>`).join("")}</div>`, { cls: "chap-about" }));
+    } else if (s.type === "vision") {
+      const it = vis(d.items).filter(x => P(x.title)); if (!it.length) continue;
+      out.push(sec(s, `<div class="vs" style="--n:${it.length}" data-n="${it.length}"><div class="vs-pin"><div class="vs-stage"><canvas class="gl" aria-hidden="true"></canvas><div class="mono-fb" aria-hidden="true" dir="ltr">O<b>.</b>E</div><span class="tag" aria-hidden="true">${L("الفكرة ← الهوية", "Idea → Identity")}</span></div><ol class="vs-steps">${it.map((x, i) => `<li class="${i ? "" : "on"}" data-i="${i}"><span class="lbl">${String(i + 1).padStart(2, "0")}</span><b>${T2(x.title)}</b>${P(x.desc) ? `<p>${T2(x.desc)}</p>` : ""}</li>`).join("")}</ol></div></div>`, { cls: "vision", intro: 1 }));
+    } else if (s.type === "process") {
+      const it = vis(d.items).filter(x => P(x.title)); if (!it.length) continue;
+      out.push(sec(s, `<div class="pr" data-step="0"><div class="pr-tabs" role="tablist" aria-label="${esc(P(d.title))}">${it.map((x, i) => `<button type="button" role="tab" class="pr-t${i ? "" : " on"}" id="pt-${esc(s.id)}-${i}" aria-selected="${i ? "false" : "true"}" aria-controls="pp-${esc(s.id)}" tabindex="${i ? -1 : 0}" data-i="${i}"><span class="lbl">${String(i + 1).padStart(2, "0")}</span><b>${T2(x.title)}</b></button>`).join("")}</div><div class="pr-stage" id="pp-${esc(s.id)}" role="tabpanel" aria-live="polite">${PROC_ART}<div class="pr-copy">${it.map((x, i) => `<div class="pr-c${i ? "" : " on"}" data-i="${i}"><b>${T2(x.title)}</b>${P(x.desc) ? `<p>${T2(x.desc)}</p>` : ""}</div>`).join("")}</div></div></div>`, { cls: "process", intro: 1 }));
+    } else if (s.type === "values") {
+      const it = vis(d.items).filter(x => P(x.title)); if (!it.length) continue;
+      out.push(sec(s, `<ol class="vals">${it.map((x, i) => `<li><span class="vn" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${T2(x.title)}</h3>${P(x.desc) ? `<p>${T2(x.desc)}</p>` : ""}</li>`).join("")}</ol>`, { cls: "values" }));
     } else if (s.type === "skills") {
       const it = vis(d.items).filter(x => P(x.name)); if (!it.length) continue;
       const cats = [...new Set(it.map(x => String(x.category || "").trim()))];
@@ -157,10 +214,10 @@ function render(key, page, G, ctx) {
       const it = vis(d.items).filter(x => P(x.title) || P(x.org)); if (!it.length) continue; out.push(sec(s, tl(it)));
     } else if (s.type === "services") {
       const it = vis(d.items).filter(x => P(x.title)); if (!it.length) continue;
-      out.push(sec(s, `<div class="svc">${it.map((x, i) => { const h = safeHref(x.href) || "#/brief"; return `<a class="svc-i" href="${esc(h)}"><span class="lbl">${ICONS[x.icon] ? LI(ICONS[x.icon]) : String(i + 1).padStart(2, "0")}</span><b>${T2(x.title)}</b>${P(x.desc) ? `<span class="mu">${T2(x.desc)}</span>` : ""}${ICN.up}</a>`; }).join("")}</div>`));
+      out.push(sec(s, `<div class="cap" data-n="${it.length}"><div class="cap-l" role="tablist" aria-label="${esc(P(d.title))}">${it.map((x, i) => `<button type="button" role="tab" class="cap-b${i ? "" : " on"}" id="cb-${esc(s.id)}-${i}" aria-selected="${i ? "false" : "true"}" aria-controls="cp-${esc(s.id)}-${i}" tabindex="${i ? -1 : 0}" data-i="${i}"><span class="lbl">${String(i + 1).padStart(2, "0")}</span><b>${T2(x.title)}</b>${ICN.up}</button>`).join("")}</div><div class="cap-p">${it.map((x, i) => { const h = safeHref(x.href) || "#/brief"; return `<div class="cap-i${i ? "" : " on"}" id="cp-${esc(s.id)}-${i}" role="tabpanel" aria-labelledby="cb-${esc(s.id)}-${i}" data-i="${i}"><div class="cap-art">${CAP_ART[i % CAP_ART.length]}</div>${P(x.desc) ? `<p class="cap-d">${T2(x.desc)}</p>` : ""}<a class="btn or" href="${esc(h)}">${L("ابدأ مشروعًا", "Start a project")} ${ICN.up}</a></div>`; }).join("")}</div></div>`, { cls: "chap-cap" }));
     } else if (s.type === "projects") {
       const list = ctx.projectList(d.category), more = ctx.projectsReady() && list.length && d.showAll !== false ? `<div class="row"><a class="btn gh" href="#/work">${L("عرض كل الأعمال", "View all work")} ${ICN.up}</a></div>` : "";
-      out.push(sec(s, ctx.projects(list, Math.max(1, Math.min(24, +d.limit || 6)), false) + more));
+      out.push(sec(s, (ctx.spreads || ctx.projects)(list, Math.max(1, Math.min(24, +d.limit || 6)), false) + more, { cls: "chap-work" }));
     } else if (s.type === "gallery") {
       const im = vis(d.images).filter(x => safeImg(x.url)); if (!im.length) continue;
       out.push(sec(s, `<div class="gal" style="--c:${Math.max(1, Math.min(4, +d.cols || 3))}">${im.map(x => `<figure><img loading="lazy" decoding="async" src="${esc(safeImg(x.url))}" alt="${esc(P(x.caption))}" ${x.w ? `width="${+x.w}" height="${+x.h}"` : ""}>${P(x.caption) ? `<figcaption class="mu">${T2(x.caption)}</figcaption>` : ""}</figure>`).join("")}</div>`));
@@ -171,7 +228,7 @@ function render(key, page, G, ctx) {
       const ps = para(d.body), im = safeImg((d.image || {}).url); if (!ps.length && !im && !P(d.title) && !(d.buttons || []).length) continue;
       out.push(sec(s, `<div class="cust ${im ? "has-img" : ""} ${d.imageSide === "end" ? "rev" : ""}">${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" ${d.image.w ? `width="${+d.image.w}" height="${+d.image.h}"` : ""}>` : ""}<div>${ps.map((t, i) => `<p class="${i ? "mu" : "lead"}">${esc(t)}</p>`).join("")}${btns(d.buttons, 1)}</div></div>`));
     } else if (s.type === "contact") {
-      out.push(sec(s, socHtml(socialLinks(G)) + btns(d.buttons)));
+      out.push(sec(s, `<div class="cta"><div class="cta-t">${P(d.lead) ? `<p class="cta-l">${T2(d.lead)}</p>` : ""}${btns(d.buttons, 1)}${socHtml(socialLinks(G))}</div><div class="cta-m" aria-hidden="true"><canvas class="gl"></canvas><div class="mono-fb" dir="ltr">O<b>.</b>E</div></div></div>`, { cls: "chap-cta" }));
     } else if (s.type === "core") {
       out.push(`<div data-sec="${esc(s.id)}">${ctx.core(s.core || key, d)}</div>`);
     }
