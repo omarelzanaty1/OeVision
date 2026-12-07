@@ -139,12 +139,19 @@ let IO = null, tiltOff = null, glOff = null, LASTR = "";
 document.addEventListener("load", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld"); }, true);
 document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && t.closest(".cv")) t.classList.add("ld", "bad"); }, true);
 
-/* 3D tilt on project covers (fine pointers only, no reduced motion) */
-let tiltBound = false;
-function tiltCards() {
-  if (tiltBound || RM.matches || !FINE.matches) return; tiltBound = true;
-  app.addEventListener("pointermove", e => { const a = e.target.closest && e.target.closest(".pc-a"); if (!a) return; const b = a.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5; a.style.setProperty("--tx", (x * 9).toFixed(2) + "deg"); a.style.setProperty("--ty", (-y * 9).toFixed(2) + "deg"); });
-  app.addEventListener("pointerout", e => { const a = e.target.closest && e.target.closest(".pc-a"); if (a && !a.contains(e.relatedTarget)) { a.style.removeProperty("--tx"); a.style.removeProperty("--ty"); } });
+/* project-plate cursor label (fine pointers only) + route progress rule */
+let curBound = false;
+function cursorLabel() {
+  if (curBound || RM.matches || !FINE.matches) return; curBound = true;
+  const c = document.createElement("div"); c.className = "cur"; c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
+  let raf = 0, x = 0, y = 0; const set = () => { raf = 0; c.style.transform = `translate3d(${x}px,${y}px,0)`; };
+  document.addEventListener("pointermove", e => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(set); const a = e.target.closest && e.target.closest(".pc-a"); if (a) { c.textContent = L("افتح", "View"); c.classList.add("on"); } else c.classList.remove("on"); });
+  document.addEventListener("pointerleave", () => c.classList.remove("on"));
+}
+function routeProg() {
+  if (RM.matches) return; let p = document.getElementById("prog");
+  if (!p) { p = document.createElement("div"); p.id = "prog"; p.className = "prog"; p.setAttribute("aria-hidden", "true"); document.body.appendChild(p); }
+  p.classList.remove("run"); void p.offsetWidth; p.classList.add("run");
 }
 function fx() {
   app.querySelectorAll(".cv img").forEach(i => { if (i.complete) i.classList.add("ld"); });
@@ -156,9 +163,9 @@ function fx() {
     hero.addEventListener("pointermove", mv); tiltOff = () => hero.removeEventListener("pointermove", mv);
   }
   if (hero && window.Hero3D) { try { glOff = Hero3D.mount(hero); } catch (e) { glOff = null; } }
-  tiltCards();
+  cursorLabel();
   if (RM.matches || !("IntersectionObserver" in window)) return;
-  const els = app.querySelectorAll(".hero-t > *, .hero-p, .hs-h, .about-r > *, .pc, .svc-i, .tl li, .soc, .hs .row, .hs .cat, .hs .chips");
+  const els = app.querySelectorAll(".hero-t > :not(.hero-n), .hero-p, .hs-h, .about-r > *, .pc, .svc-i, .tl li, .soc, .hs .row, .hs .cat, .hs .chips");
   IO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); IO.unobserve(en.target); } }), { rootMargin: "0px 0px -6% 0px", threshold: .05 });
   els.forEach((el, i) => { el.classList.add("rv"); el.style.setProperty("--d", (i % 4) * 70 + "ms"); IO.observe(el); });
 }
@@ -200,7 +207,7 @@ function render() {
   if ((r === "work" || r === "home") && PSTATE === "idle") loadProjects().then(render);
   if (r === "account") { if (!USER) { app.innerHTML = `<div class="wrap"><h1 class="pt">${L("حسابي", "My Account")}</h1><div class="empty">${L("سجّل الدخول لعرض حسابك.", "Sign in to view your account.")}<div class="row" style="justify-content:center"><button class="btn" data-login="1">${L("تسجيل الدخول", "Login")}</button></div></div></div>`; return; } ACC = null; loadAccount(); }
   app.innerHTML = r === "account" ? views.account() : r === "work" && h[1] ? views.project(h[1]) : (views[r] || views.home)();
-  setMeta(r, h[1]); fx(); if (!RM.matches && LASTR !== r + "/" + (h[1] || "")) { app.classList.remove("pgin"); void app.offsetWidth; app.classList.add("pgin"); } LASTR = r + "/" + (h[1] || "");
+  setMeta(r, h[1]); fx(); if (!RM.matches && LASTR !== r + "/" + (h[1] || "")) { routeProg(); app.classList.remove("pgin"); void app.offsetWidth; app.classList.add("pgin"); } LASTR = r + "/" + (h[1] || "");
   if (r === "account" && h[1] === "requests") { const q = document.getElementById("reqs"); if (q) q.scrollIntoView(); else window.scrollTo(0, 0); } else window.scrollTo(0, 0);
 }
 function collect(form) {
@@ -291,7 +298,7 @@ function openAuth(svc) {
   const draw = (msg = "") => {
     const rs = mode === "reset", up = mode === "up";
     ov.innerHTML = `<div class="md"><button type="button" class="x" data-x aria-label="close">✕</button><h2>${rs ? L("استعادة كلمة المرور", "Reset password") : up ? L("إنشاء حساب", "Create account") : L("تسجيل الدخول", "Sign in")}</h2><p class="mu" style="font-size:14px">${rs ? L("أدخل بريدك وسنرسل لك رابطًا لتعيين كلمة مرور جديدة.", "Enter your email and we will send you a link to set a new password.") : L("سجّل الدخول لإرسال طلبك ومتابعته.", "Sign in to submit and track your request.")}</p>
-    ${rs ? "" : `<button class="btn gh gbtn" data-g><b style="color:#4285f4">G</b> ${L("المتابعة باستخدام Google", "Continue with Google")}</button><div class="sep">${L("أو بالبريد الإلكتروني", "or with email")}</div>`}
+    ${rs ? "" : `<button class="btn gh gbtn" data-g><b style="color:#1a56c8">G</b> ${L("المتابعة باستخدام Google", "Continue with Google")}</button><div class="sep">${L("أو بالبريد الإلكتروني", "or with email")}</div>`}
     <form id="ef" style="padding:0;border:0;background:none">${up ? `<label>${L("الاسم", "Name")}<input name="n" autocomplete="name"></label>` : ""}<label>${L("البريد الإلكتروني", "Email")}<input name="e" type="email" required autocomplete="email"></label>${rs ? "" : `<label>${L("كلمة المرور", "Password")}<input name="p" type="password" required ${up ? `minlength="${MINPW}"` : ""} autocomplete="${up ? "new-password" : "current-password"}">${up ? `<span class="mu" style="font-size:12px">${L("10 أحرف على الأقل.", "At least 10 characters.")}</span>` : ""}</label>`}${msg}<button class="btn">${rs ? L("إرسال رابط الاستعادة", "Send reset link") : L("المتابعة", "Continue")}</button></form>
     ${mode === "in" ? `<button class="btn gh" data-f style="border:0">${L("نسيت كلمة المرور؟", "Forgot password?")}</button>` : ""}
     <button class="btn gh" data-m style="border:0">${rs ? L("العودة لتسجيل الدخول", "Back to sign in") : mode === "in" ? L("ليس لديك حساب؟ أنشئ حسابًا", "No account? Create one") : L("لديك حساب؟ سجّل الدخول", "Have an account? Sign in")}</button></div>`;
