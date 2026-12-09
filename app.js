@@ -155,6 +155,25 @@ function setMeta(r, sub) {
   else if (T[r]) t = `${T[r]} — ${SITE_T}`;
   document.title = t; const m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute("content", d);
 }
+/* Cinematic entrance + interactive 3D logo (oefx.js: the approved O.E logo animation, unchanged).
+   The intro plays once per browser session and only when the visit starts on the home page.
+   The home page re-renders (projects load, sign-in), so one session is kept and rebound to the new DOM. */
+let OESESS = null;
+let introPending = (() => { try { if (sessionStorage.getItem("oe_intro_seen")) return false; } catch (e) {} const h = location.hash; return !h || h === "#" || h === "#/" || h === "#/home"; })();
+function heroFx(r) {
+  const hero = r === "home" ? app.querySelector(".pf") : null, cv = hero && hero.querySelector("canvas.oe-cv");
+  if (!window.OEFX) return;
+  if (!hero) { if (OESESS) { OESESS.dispose(); OESESS = null; window.__oefx = null; } return; }
+  try {
+    if (OESESS && OESESS.alive()) { if (cv) OESESS.rebind({ hero, canvas: cv, stage: hero.querySelector(".logo3d"), replayBtn: hero.querySelector(".oe-replay") }); return; }
+    if (cv) { const first = introPending; introPending = false; OESESS = OEFX.mountHome({ hero, canvas: cv, stage: hero.querySelector(".logo3d"), replayBtn: hero.querySelector(".oe-replay"), autoIntro: first }); window.__oefx = OESESS; }
+    else if (introPending) {   /* custom banner uploaded in the editor: play the intro only, no 3D stage to land on */
+      introPending = false; const box = document.createElement("div"), c2 = document.createElement("canvas"); box.appendChild(c2);
+      const m = OEFX.mountHome({ hero, canvas: c2, stage: document.createElement("div"), autoIntro: true }); OESESS = m; window.__oefx = m;
+      window.addEventListener("oe-intro-done", () => { if (OESESS === m) { m.dispose(); OESESS = null; window.__oefx = null; } }, { once: true });
+    }
+  } catch (e) { if (hero) hero.classList.add("no-gl"); }
+}
 function render() {
   if (!SITE_READY) return;
   const h = (location.hash || "#/home").slice(2).split("/"), r = h[0] || "home";
@@ -165,7 +184,7 @@ function render() {
   if ((r === "work" || r === "home") && PSTATE === "idle") loadProjects().then(render);
   if (r === "account") { if (!USER) { app.innerHTML = `<div class="wrap"><h1 class="pt">${L("حسابي", "My Account")}</h1><div class="empty">${L("سجّل الدخول لعرض حسابك.", "Sign in to view your account.")}<div class="row" style="justify-content:center"><button class="btn" data-login="1">${L("تسجيل الدخول", "Login")}</button></div></div></div>`; return; } ACC = null; loadAccount(); }
   app.innerHTML = r === "account" ? views.account() : r === "work" && h[1] ? views.project(h[1]) : (views[r] || views.home)();
-  setMeta(r, h[1]);
+  setMeta(r, h[1]); heroFx(r);
   if (r === "account" && h[1] === "requests") { const q = document.getElementById("reqs"); if (q) q.scrollIntoView(); else window.scrollTo(0, 0); } else window.scrollTo(0, 0);
 }
 function collect(form) {
