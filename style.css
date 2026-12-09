@@ -323,3 +323,9 @@ summary{min-height:44px;align-items:center}
 .bk-h{flex-wrap:wrap;row-gap:4px}
 /* Desktop (fine pointer): keep the dense 32px builder icon buttons visually, but extend the real hit area to 44px with an invisible halo (inset -7px compensates the 1px border; the padding box is 2px smaller than the border box) (adjacent buttons are 6px apart, so halos meet without overlapping controls). */
 @media(min-width:901px) and (pointer:fine){.ib:not(.ins-b){position:relative}.ib:not(.ins-b)::after{content:"";position:absolute;inset:-7px}}
+
+/* Contact: nine channels in three groups */
+.soc-gs{display:grid;gap:22px;margin-bottom:28px}
+.soc-g .soc{margin-bottom:0}
+.soc-t{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mu)}
+html[lang=en] .soc-t{text-transform:uppercase;letter-spacing:.12em}

@@ -4,7 +4,11 @@ window.SITE = {
     facebook: "https://www.facebook.com/share/1CJc4dZuWi/",
     instagram: "https://www.instagram.com/omarelzanaty_1?obrf=c2U0cjJsaW41dXh6",
     whatsapp: "https://wa.me/201025386217",
-    behance: "",            // ضع رابط Behance هنا عند توفره
+    linkedin: "https://www.linkedin.com/in/omar-elzanaty-671b64369/",
+    behance: "https://www.behance.net/omarelzanaty1",
+    khamsat: "https://khamsat.com/user/omar_elzanaty",
+    mostaql: "https://mostaql.com/u/Omar_ELzanaty",
+    kafiil: "https://kafiil.com/service/my-services",
     email: "omarelzanaty344@gmail.com"
   },
   experience: [],           // مثال: {title:{ar:"",en:""}, org:{ar:"",en:""}, period:"2024 – الآن", desc:{ar:"",en:""}}

@@ -97,7 +97,7 @@ function briefFlow(d) {
   }
 function contactCore(d) {
     const items = SEC.socialLinks(G());
-    return `<div class="wrap"><h1 class="pt">${esc(P(d.title) || L("تواصل معي", "Contact"))}</h1>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 20px">${esc(P(d.desc))}</p>` : ""}${SEC.socHtml(items)}
+    return `<div class="wrap"><h1 class="pt">${esc(P(d.title) || L("تواصل معي", "Contact"))}</h1>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 20px">${esc(P(d.desc))}</p>` : ""}${SEC.socHtml(items, L)}
     <form id="cf"><label>${L("الاسم", "Name")} <span class="req">*</span><input name="n" required></label><label>${L("البريد الإلكتروني", "Email")} <span class="req">*</span><input name="e" type="email" required></label><label>${L("موضوع الرسالة", "Subject")}<input name="s"></label><label>${L("تفاصيل الطلب", "Details")} <span class="req">*</span><textarea name="d" required></textarea></label><div id="cm" class="mu" role="status"></div><div><button class="btn">${L("إرسال", "Send")}</button></div></form></div>`;
   }
 
