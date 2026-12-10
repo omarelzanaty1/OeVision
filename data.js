@@ -6,9 +6,6 @@ window.SITE = {
     whatsapp: "https://wa.me/201025386217",
     linkedin: "https://www.linkedin.com/in/omar-elzanaty-671b64369/",
     behance: "https://www.behance.net/omarelzanaty1",
-    khamsat: "https://khamsat.com/user/omar_elzanaty",
-    mostaql: "https://mostaql.com/u/Omar_ELzanaty",
-    kafiil: "https://kafiil.com/service/my-services",
     email: "omarelzanaty344@gmail.com"
   },
   experience: [],           // مثال: {title:{ar:"",en:""}, org:{ar:"",en:""}, period:"2024 – الآن", desc:{ar:"",en:""}}
