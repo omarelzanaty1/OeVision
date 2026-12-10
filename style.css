@@ -342,7 +342,7 @@ html[lang=en] .soc-t{text-transform:uppercase;letter-spacing:.12em}
 .logo3d::before{content:"";position:absolute;inset:-26%;border-radius:50%;background:radial-gradient(circle,rgba(15,114,186,.34),rgba(15,114,186,.1) 45%,transparent 70%);pointer-events:none;transition:opacity .8s}
 .cover .logo3d-fb{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;pointer-events:none;transition:opacity .6s;filter:drop-shadow(0 0 18px rgba(15,114,186,.45))}
 .pf.gl-on .cover .logo3d-fb{opacity:0}
-.oe-replay{position:absolute;z-index:3;inset-inline-end:10px;bottom:8px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(244,244,247,.28);background:rgba(11,11,15,.55);color:rgba(244,244,247,.85);font:600 11px/1 Outfit,Cairo,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:.0;transition:opacity .25s}
+.oe-replay{position:absolute;z-index:3;inset-inline-end:10px;bottom:4px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(244,244,247,.28);background:rgba(11,11,15,.55);color:rgba(244,244,247,.85);font:600 11px/1 Outfit,Cairo,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:.0;transition:opacity .25s}
 .cover:hover .oe-replay,.oe-replay:focus-visible{opacity:1}
 @media(hover:none){.oe-replay{opacity:.85}}
 .pf.no-gl .oe-replay{display:none}.pf.no-gl .logo3d{touch-action:auto;cursor:default}
