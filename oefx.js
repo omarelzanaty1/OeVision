@@ -181,8 +181,7 @@
     '  float s = pow(max(dot(n, H), 0.0), 48.0) * 0.22;' +
     '  float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0) * 0.20;' +
     '  vec3 col = base * (0.66 + 0.42 * d) + vec3(s) + base * rim;' +
-    '  col += base * u_pulse * 0.28 + vec3(u_pulse * 0.06);' +
-    '  float sd = dot(v_w.xy, vec2(0.94, 0.34));' +
+        '  float sd = dot(v_w.xy, vec2(0.94, 0.34));' +
     '  float band = exp(-pow((sd - u_sw) / 30.0, 2.0)) + 0.35 * exp(-pow((sd - u_sw + 70.0) / 60.0, 2.0));' +
     '  col += band * u_swa * vec3(1.0, 0.93, 0.82) * (0.45 + 0.35 * d);' +
     '  gl_FragColor = vec4(col, 1.0);' +
@@ -210,10 +209,8 @@
     '  vec2 uv = gl_FragCoord.xy / u_res; float asp = u_res.x / u_res.y; vec2 p = (uv - 0.5) * vec2(asp, 1.0);' +
     '  vec3 col = vec3(0.0157, 0.0275, 0.0275);' +
     '  float gb = exp(-length(p - vec2(-0.42, 0.34)) * 2.4); float go = exp(-length(p - vec2(0.42, -0.34)) * 2.4);' +
-    '  col += vec3(0.02, 0.30, 0.55) * gb * 0.30 * u_glow + vec3(0.9, 0.42, 0.05) * go * 0.26 * u_glow;' +
-    '  float c = exp(-length(p) * 3.2);' +
-    '  col += vec3(0.5, 0.55, 0.6) * c * 0.22 * u_pulse + vec3(0.2, 0.15, 0.1) * c * 0.05 * u_glow;' +
-    '  vec2 f = fract(p * 26.0) - 0.5; float dd = length(f);' +
+        '  float c = exp(-length(p) * 3.2);' +
+        '  vec2 f = fract(p * 26.0) - 0.5; float dd = length(f);' +
     '  col += vec3(0.55, 0.70, 0.80) * smoothstep(0.09, 0.03, dd) * exp(-length(p) * 1.6) * 0.16 * (0.35 + 0.65 * u_glow);' +
     '  col *= 1.0 - 0.55 * smoothstep(0.30, 0.95, length(p));' +
     '  col += (hash(gl_FragCoord.xy + u_t * 37.0) - 0.5) * 0.025;' +
@@ -462,7 +459,7 @@
     // 2. shock rings, additive
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE); gl.depthMask(false);
     var RMAX = 760;
-    for (var ri = 0; ri < 2; ri++) {
+    for (var ri = 0; ri < 0; ri++) {   /* shock-ring halos removed: no light cloud around the logo */
       var ru = (tau - IMPACT - ri * 0.12) / 1.5;
       if (ru <= 0 || ru >= 1) continue;
       gl.useProgram(progRing);
@@ -551,7 +548,7 @@
     gl.disable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE); gl.depthMask(false);
     var sp = [];
-    var glowA = 0.42 * ds.sp * (1 - seg(tau, [3.6, 4.7]));
+    var glowA = 0;   /* no glow sprite riding on the dash */
     if (glowA > 0.001) {
       var gc = cc > 0.5 ? ORG : ICE;
       sp.push(ds.cx - ORX, ORY - ds.cy, 10, 70 + 40 * ds.g, gc[0], gc[1], gc[2], glowA);
@@ -712,7 +709,7 @@
     var skipBtn = el('button', 'oe-skip', ar ? 'تخطي المقدمة' : 'Skip intro'); skipBtn.type = 'button'; skipBtn.setAttribute('data-oe', 'skip');
     var sndBtn = el('button', 'oe-snd'); sndBtn.type = 'button'; sndBtn.setAttribute('data-oe', 'sound'); sndBtn.setAttribute('aria-pressed', 'false'); sndBtn.setAttribute('aria-label', ar ? 'تشغيل الصوت' : 'Sound'); sndBtn.title = ar ? 'الصوت' : 'Sound';
     sndBtn.innerHTML = '<svg class="on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>';
-    ov.appendChild(tagEl); ov.appendChild(skipBtn); ov.appendChild(sndBtn);
+    var bd = el('div', 'oe-bd'); ov.appendChild(bd); ov.appendChild(tagEl); ov.appendChild(skipBtn); ov.appendChild(sndBtn);
     document.body.appendChild(ov);
 
     E = createEngine(canvas, tagEl, { dprMax: low ? 1 : (coarse ? 1.5 : 2) });
@@ -779,7 +776,7 @@
       }
       E.setView(cx, cy, s);
       E.render(Math.min(7.6, Math.max(0, t)), { hero: true, tau: tau, clock: now, ry: ent + S.yaw, rx: S.pitch + sway, oy: oy + flo });
-      S.frames++; S.hf = (S.hf || 0) + 1;
+      S.frames++; S.hf = (S.hf || 0) + 1; if (revealing && S.ent >= 1 && !S.view0) tryHandoff();
       if (S.hf === 1) { hero.classList.add('gl-on'); }
     }
     function running() { return !dead && !inIntro && visible && !document.hidden; }
@@ -808,19 +805,21 @@
     function bind(replayBtn) {
       onB(stage, 'pointerdown', function (e) {
         if (e.button > 0 || inIntro) return;
-        S.drag = true; S.pid = e.pointerId; S.lx = e.clientX; S.ly = e.clientY; S.lt = performance.now(); S.vy = 0; S.vp = 0; S.lastInt = S.now;
+        S.moved = false; S.sx = e.clientX; S.sy = e.clientY; S.drag = true; S.pid = e.pointerId; S.lx = e.clientX; S.ly = e.clientY; S.lt = performance.now(); S.vy = 0; S.vp = 0; S.lastInt = S.now;
         try { stage.setPointerCapture(e.pointerId); } catch (er) {}
         stage.classList.add('drag'); wake();
       });
       onB(stage, 'pointermove', function (e) {
         if (!S.drag || e.pointerId !== S.pid) return;
         var tn = performance.now(), dtm = Math.max(8, tn - S.lt) / 1000, dx = e.clientX - S.lx, dy = e.clientY - S.ly;
-        S.lx = e.clientX; S.ly = e.clientY; S.lt = tn;
+        S.lx = e.clientX; S.ly = e.clientY; S.lt = tn; if (Math.abs(e.clientX - S.sx) + Math.abs(e.clientY - S.sy) > 6) S.moved = true;
         S.yaw += dx * K; S.pitch = Math.max(-PMAX, Math.min(PMAX, S.pitch + dy * K));
         S.vy = S.vy * 0.55 + (dx * K / dtm) * 0.45; S.vp = S.vp * 0.55 + (dy * K / dtm) * 0.45; S.lastInt = S.now; wake();
       });
       onB(stage, 'pointerup', up); onB(stage, 'pointercancel', up);
-      onB(stage, 'keydown', function (e) {
+      onB(stage.closest ? (stage.closest('a') || stage) : stage, 'dragstart', function (e) { e.preventDefault(); });
+      onB(stage, 'click', function (e) { if (S.moved) { S.moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
+      onB(stage.closest ? (stage.closest('a') || stage) : stage, 'keydown', function (e) {
         var k = e.key; if (k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'ArrowUp' && k !== 'ArrowDown') return;
         e.preventDefault(); S.lastInt = S.now;
         if (reduced) { S.yaw += (k === 'ArrowRight' ? 0.3 : k === 'ArrowLeft' ? -0.3 : 0); S.pitch = Math.max(-PMAX, Math.min(PMAX, S.pitch + (k === 'ArrowDown' ? 0.2 : k === 'ArrowUp' ? -0.2 : 0))); }
@@ -843,7 +842,7 @@
       E.stepTilt();
       E.render(Math.min(now, D), { clock: now, idle: reduced ? 0 : clamp01((now - D) / 1.5) });
       if (S.frames < 1) { S.frames = 1; }
-      if (now >= D + HOLD) { finish(false); return; }
+      if (now >= D + (window.__oeHold != null ? +window.__oeHold : HOLD)) { finish(false); return; }   /* __oeHold: test hook to freeze the finished frame */
       iraf = requestAnimationFrame(introLoop);
     }
     function beginIntroClock() {
@@ -855,9 +854,8 @@
     function playIntro() {
       if (inIntro || dead) return;
       inIntro = true; S.introPlays++; S.completed = false; S.skipped = false; stopLoop();
-      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
       window.scrollTo(0, 0); lockOn(); hero.classList.add('hold'); hero.classList.remove('go');
-      ov.hidden = false; ov.classList.remove('out');
+      ov.hidden = false; ov.classList.remove('rev'); bd.style.webkitMaskImage = bd.style.maskImage = ''; revealing = false;
       if (canvas.parentNode !== ov) { ph = canvas.cloneNode(false); if (canvas.parentNode) canvas.parentNode.replaceChild(ph, canvas); }
       ov.appendChild(canvas); canvas.classList.add('in-intro');
       E.resize(); E.setView(0, 0, 1); E.setTilt(0, 0);
@@ -866,22 +864,38 @@
       var fonts = (document.fonts && document.fonts.load) ? Promise.race([document.fonts.load(E.FONT), new Promise(function (r) { setTimeout(r, 1500); })]) : Promise.resolve();
       fonts.then(function () { if (!inIntro || dead) return; if (!E.inited) { E.init(); E.inited = true; } beginIntroClock(); }, function () { if (!inIntro || dead) return; if (!E.inited) { E.init(); E.inited = true; } beginIntroClock(); });
     }
+    /* the intro ends with a circular reveal: the dark layer opens from the navbar logo outwards while the same 3D logo flies there */
+    var revealing = false, revDone = true;
+    function centerOfStage() { var r = stage.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    function reveal(dur) {
+      var c = centerOfStage(), W = innerWidth, H = innerHeight, t0 = performance.now(), maxR = Math.max(Math.hypot(c.x, c.y), Math.hypot(W - c.x, c.y), Math.hypot(c.x, H - c.y), Math.hypot(W - c.x, H - c.y)) + 24;
+      revealing = true; revDone = false;
+      function setR(R) { var m = 'radial-gradient(circle at ' + c.x + 'px ' + c.y + 'px, transparent ' + R + 'px, #000 ' + (R + 22) + 'px)'; bd.style.webkitMaskImage = m; bd.style.maskImage = m; }
+      (function step() {
+        if (dead || !revealing) return;
+        var p = clamp01((performance.now() - t0) / dur), R = eIO(p) * maxR; setR(R);
+        if (p < 1) { requestAnimationFrame(step); return; }
+        bd.style.webkitMaskImage = bd.style.maskImage = 'linear-gradient(transparent,transparent)'; revDone = true; lockOff(); wake(); tryHandoff();
+      })();
+    }
+    function tryHandoff() {
+      if (dead || inIntro || !revealing || !revDone || S.ent < 1 || S.view0) return;
+      revealing = false;
+      if (ph && ph.parentNode) { ph.parentNode.replaceChild(canvas, ph); host = canvas.parentNode; } else { host.appendChild(canvas); } ph = null;
+      canvas.classList.remove('in-intro'); E.resize(); try { heroFrame(performance.now() / 1000); } catch (e) {}
+      ov.hidden = true; ov.classList.remove('rev'); wake();
+      try { window.dispatchEvent(new CustomEvent('oe-intro-done', { detail: { skipped: !!S.skipped } })); } catch (e) {}
+    }
     function finish(skipped) {
       if (!inIntro) return; if (iraf) { cancelAnimationFrame(iraf); iraf = 0; }
       S.skipped = !!skipped; S.completed = !skipped; aStop();
-      /* remember the on-screen placement of the logo so it glides into the hero stage, not jumps */
-      var vw = canvas.clientWidth || innerWidth, vh = canvas.clientHeight || innerHeight, px0 = E.K.LOGO * vh / E.hvis();
-      inIntro = false; canvas.classList.remove('in-intro');
-      if (ph && ph.parentNode) { ph.parentNode.replaceChild(canvas, ph); host = canvas.parentNode; } else { host.appendChild(canvas); } ph = null;
+      inIntro = false;
       if (!E.inited) { E.init(); E.inited = true; }
-      E.resize();
-      var cr = canvas.getBoundingClientRect(), v0 = null;
-      if (cr.width && !skipped) { v0 = { cx: ((innerWidth / 2 - cr.left) / cr.width) * 2 - 1, cy: 1 - ((innerHeight / 2 - cr.top) / cr.height) * 2, s: px0 / (E.K.LOGO * cr.height / E.hvis()) }; }
-      ov.classList.add('out'); lockOff();
-      setTimeout(function () { if (!inIntro) ov.hidden = true; }, 800);
-      startHero(skipped ? 'drop' : 'glide', v0);
-      try { var f = hero.querySelector('.hero-c'); if (f && document.activeElement === skipBtn) skipBtn.blur(); } catch (e) {}
-      try { window.dispatchEvent(new CustomEvent('oe-intro-done', { detail: { skipped: !!skipped } })); } catch (e) {}
+      ov.classList.add('rev');
+      try { if (document.activeElement === skipBtn || document.activeElement === sndBtn) document.activeElement.blur(); } catch (e) {}
+      /* the logo starts exactly where the intro left it (screen centre, same size) and keeps flying inside the overlay layer until it lands */
+      startHero(skipped ? 'drop' : 'glide', skipped ? null : { cx: 0, cy: 0, s: 1 });
+      reveal(reduced ? 1 : (skipped ? 700 : 1250));
     }
     on(skipBtn, 'click', function () { finish(true); });
     on(document, 'keydown', function (e) { if (inIntro && e.key === 'Escape') finish(true); });

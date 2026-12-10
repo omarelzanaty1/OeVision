@@ -333,25 +333,25 @@ html[lang=en] .soc-t{text-transform:uppercase;letter-spacing:.12em}
 
 /* ---------- Cinematic banner: interactive 3D logo (oefx.js) + intro overlay ---------- */
 .cover{position:relative}
-.cover .oe-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .8s ease;z-index:1}
-.pf.gl-on .oe-cv{opacity:1}
-.logo3d{position:absolute;left:50%;top:46.5%;width:19%;aspect-ratio:1/1;transform:translate(-50%,-50%);z-index:2;touch-action:none;cursor:grab;border-radius:50%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.logo3d::after{content:"";position:absolute;inset:-14px;border-radius:50%}
-.logo3d.drag{cursor:grabbing}
-.logo3d:focus-visible{outline:2px solid var(--or);outline-offset:4px}
-.logo3d::before{content:"";position:absolute;inset:-26%;border-radius:50%;background:radial-gradient(circle,rgba(15,114,186,.34),rgba(15,114,186,.1) 45%,transparent 70%);pointer-events:none;transition:opacity .8s}
-.cover .logo3d-fb{position:absolute;inset:6%;background:url(assets/logo-mark.svg) center/contain no-repeat;pointer-events:none;transition:opacity .6s;filter:drop-shadow(0 0 18px rgba(15,114,186,.45))}
-.pf.gl-on .cover .logo3d-fb{opacity:0}
-.oe-replay{position:absolute;z-index:3;inset-inline-end:10px;bottom:4px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(244,244,247,.28);background:rgba(11,11,15,.55);color:rgba(244,244,247,.85);font:600 11px/1 Outfit,Cairo,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:.0;transition:opacity .25s}
+.cover{position:relative}
+.nav .oe-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:1}
+.nav.gl-on .oe-cv{opacity:1}
+.brand .logo3d{position:relative;display:block;flex:none;width:40px;height:40px;margin:-4px -4px;touch-action:none;cursor:grab;border-radius:50%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.brand .logo3d.drag{cursor:grabbing}
+.brand,.brand img{-webkit-user-drag:none}
+.brand .logo3d-fb{width:100%;height:100%;border-radius:0;object-fit:contain;transition:opacity .4s;pointer-events:none}
+.nav.gl-on .logo3d-fb{opacity:0}
+.oe-replay{position:absolute;z-index:3;inset-inline-end:10px;bottom:4px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(244,244,247,.28);background:rgba(11,11,15,.55);color:rgba(244,244,247,.85);font:600 11px/1 Outfit,Cairo,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:0;transition:opacity .25s}
 .cover:hover .oe-replay,.oe-replay:focus-visible{opacity:1}
 @media(hover:none){.oe-replay{opacity:.85}}
-.pf.no-gl .oe-replay{display:none}.pf.no-gl .logo3d{touch-action:auto;cursor:default}
+.nav.no-gl .oe-cv{display:none}
 @media(prefers-reduced-motion:reduce){.oe-replay{display:none}.oe-cv{transition:none}}
 html.oe-intro-on{overflow:hidden}
-.oe-intro{position:fixed;inset:0;z-index:2000;background:#040707;color:#e8eef2;transition:opacity .7s ease}
-.oe-intro[hidden]{display:none}.oe-intro.out{opacity:0;pointer-events:none}
-.oe-intro .oe-cv{position:absolute;inset:0;width:100%;height:100%;opacity:1;transition:none;z-index:0}
-.oe-tag,.oe-skip,.oe-snd{z-index:2}
+.oe-intro{position:fixed;inset:0;z-index:2000;background:transparent;color:#e8eef2}
+.oe-bd{position:absolute;inset:0;background:#040707;z-index:0}
+.oe-intro[hidden]{display:none}.oe-intro.rev{pointer-events:none}.oe-intro.rev .oe-tag,.oe-intro.rev .oe-skip,.oe-intro.rev .oe-snd{opacity:0!important;transition:opacity .3s}
+.oe-intro .oe-cv{position:absolute;inset:0;width:100%;height:100%;opacity:1;transition:none;z-index:1}
+.oe-tag,.oe-skip,.oe-snd{z-index:3}
 .oe-tag{position:absolute;left:0;right:0;bottom:max(28px,calc(env(safe-area-inset-bottom,0px) + 20px));margin:0;text-align:center;white-space:nowrap;pointer-events:none;color:#9fb0ba;text-transform:uppercase;opacity:0;font:600 clamp(11px,1.7vmin,15px)/1.2 Montserrat,"Segoe UI",system-ui,sans-serif}
 .oe-tag span{display:block;margin-top:.9em;font-size:.85em;letter-spacing:.14em;text-transform:none;color:#8fa0ab}
 .oe-skip,.oe-snd{position:absolute;display:grid;place-items:center;min-height:44px;color:#e8eef2;background:rgba(4,7,7,.72);border:1px solid #2c3a43;cursor:pointer;opacity:.85;transition:opacity .3s,border-color .2s}
