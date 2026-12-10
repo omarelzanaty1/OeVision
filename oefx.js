@@ -764,8 +764,10 @@
         if (idleFor > 1.2) S.pitch += (0 - S.pitch) * (1 - Math.exp(-1.6 * dt));
         var want = (!reduced && entDone && idleFor > 1.4 && Math.abs(S.vy) < 0.15) ? 1 : 0;
         S.auto += (want - S.auto) * (1 - Math.exp(-1.2 * dt));
-        S.yaw += AUTO * S.auto * dt;
+        /* idle: a gentle sway around the front view (never edge-on); a turned logo eases back to face front */
+        var home = Math.round(S.yaw / TAU) * TAU; S.yaw += (home - S.yaw) * (1 - Math.exp(-1.1 * dt)) * S.auto;
       } else { S.auto = 0; }
+      S.sw = 0.5 * Math.sin(now * 0.85) * S.auto;
       S.pitch = Math.max(-PMAX, Math.min(PMAX, S.pitch));
       /* view: glide from the full-screen intro placement into the hero stage */
       var cx = tv.cx, cy = tv.cy, s = tv.s;
@@ -775,7 +777,7 @@
         if (g >= 1) S.view0 = null;
       }
       E.setView(cx, cy, s);
-      E.render(Math.min(7.6, Math.max(0, t)), { hero: true, tau: tau, clock: now, ry: ent + S.yaw, rx: S.pitch + sway, oy: oy + flo });
+      E.render(Math.min(7.6, Math.max(0, t)), { hero: true, tau: tau, clock: now, ry: ent + S.yaw + S.sw, rx: S.pitch + sway, oy: oy + flo });
       S.frames++; S.hf = (S.hf || 0) + 1; if (revealing && S.ent >= 1 && !S.view0) tryHandoff();
       if (S.hf === 1) { hero.classList.add('gl-on'); }
     }
@@ -925,7 +927,7 @@
       alive: function () { return !dead; },
       replay: function () { if (!reduced && !E.lost) playIntro(); },
       skip: function () { finish(true); },
-      state: function () { return { mode: inIntro ? 'intro' : S.mode, inIntro: inIntro, yaw: S.yaw, pitch: S.pitch, vy: S.vy, vp: S.vp, auto: S.auto, ent: S.ent, entYaw: S.entYaw || 0, drag: S.drag, frames: S.frames, sound: A.on, audio: !!A.ctx, plays: S.introPlays, completed: S.completed, skipped: S.skipped, reduced: reduced, low: low, lost: E.lost, view0: !!S.view0 }; }
+      state: function () { return { mode: inIntro ? 'intro' : S.mode, inIntro: inIntro, yaw: S.yaw, pitch: S.pitch, vy: S.vy, vp: S.vp, auto: S.auto, ent: S.ent, entYaw: S.entYaw || 0, sw: S.sw || 0, drag: S.drag, frames: S.frames, sound: A.on, audio: !!A.ctx, plays: S.introPlays, completed: S.completed, skipped: S.skipped, reduced: reduced, low: low, lost: E.lost, view0: !!S.view0 }; }
     };
   }
 

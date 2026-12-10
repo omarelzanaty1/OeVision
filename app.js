@@ -176,7 +176,7 @@ function render() {
   if (!SITE_READY) return;
   const h = (location.hash || "#/home").slice(2).split("/"), r = h[0] || "home";
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  $("#lang").textContent = lang === "ar" ? "EN" : "AR";
+  $("#lang").textContent = lang === "ar" ? "EN" : "AR"; { const rp = document.querySelector("#replay [data-r]"); if (rp) rp.textContent = L("أعد تشغيل المقدمة", "Replay intro"); }
   const nav = [["home", "الرئيسية", "Home"], ["work", "الأعمال", "Work"], ["brief", "Project Brief", "Project Brief"], ["contact", "تواصل", "Contact"]];
   drawMenu(r, nav);
   if ((r === "work" || r === "home") && PSTATE === "idle") loadProjects().then(render);

@@ -210,7 +210,7 @@ async function pickImage(input) {
   let p; try { p = await Builder.prepare(f); } catch (e) { input.value = ""; return say(e.message || String(e), 1); }
   const blob = URL.createObjectURL(p.file); S.pend[blob] = p;
   const tgt = secOrGlobal(path); if (!tgt) return;
-  if (str) setp(tgt.o, tgt.p, blob); else { const cur = getp(tgt.o, tgt.p) || {}; setp(tgt.o, tgt.p, { ...cur, url: blob, w: p.w, h: p.h, ...(path === "assets.banner" ? { custom: true } : {}) }); }
+  if (str) setp(tgt.o, tgt.p, blob); else { const cur = getp(tgt.o, tgt.p) || {}; setp(tgt.o, tgt.p, { ...cur, url: blob, w: p.w, h: p.h, ...(path === "assets.banner" || path === "assets.logo" ? { custom: true } : {}) }); }
   say(`تم اختيار الصورة (${p.w}×${p.h} px). هذه معاينة فقط — اضغط «حفظ مسودة» لرفعها.`);
   if (S.key === "global") { root.querySelector("#we-e").innerHTML = editor(); } else root.querySelector("#we-e").innerHTML = editor();
   redrawBar(); preview();

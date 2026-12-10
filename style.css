@@ -336,14 +336,15 @@ html[lang=en] .soc-t{text-transform:uppercase;letter-spacing:.12em}
 .cover{position:relative}
 .nav .oe-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;z-index:1}
 .nav.gl-on .oe-cv{opacity:1}
-.brand .logo3d{position:relative;display:block;flex:none;width:40px;height:40px;margin:-4px -4px;touch-action:none;cursor:grab;border-radius:50%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.brand .logo3d{position:relative;display:block;flex:none;width:54px;height:54px;margin:-8px -6px;touch-action:none;cursor:grab;border-radius:50%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .brand .logo3d.drag{cursor:grabbing}
 .brand,.brand img{-webkit-user-drag:none}
 .brand .logo3d-fb{width:100%;height:100%;border-radius:0;object-fit:contain;transition:opacity .4s;pointer-events:none}
 .nav.gl-on .logo3d-fb{opacity:0}
-.oe-replay{position:absolute;z-index:3;inset-inline-end:10px;bottom:4px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(244,244,247,.28);background:rgba(11,11,15,.55);color:rgba(244,244,247,.85);font:600 11px/1 Outfit,Cairo,sans-serif;letter-spacing:.06em;cursor:pointer;opacity:0;transition:opacity .25s}
-.cover:hover .oe-replay,.oe-replay:focus-visible{opacity:1}
-@media(hover:none){.oe-replay{opacity:.85}}
+.foot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.oe-replay{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mu2);font:600 12px/1 Outfit,Cairo,sans-serif;letter-spacing:.04em;cursor:pointer;transition:color .2s,border-color .2s}
+.oe-replay:hover,.oe-replay:focus-visible{color:var(--tx,#f4f4f7);border-color:#4a5a66}
+.nav.no-gl ~ .foot .oe-replay{display:none}
 .nav.no-gl .oe-cv{display:none}
 @media(prefers-reduced-motion:reduce){.oe-replay{display:none}.oe-cv{transition:none}}
 html.oe-intro-on{overflow:hidden}
@@ -359,3 +360,7 @@ html.oe-intro-on{overflow:hidden}
 .oe-skip{top:max(16px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));padding:0 20px;border-radius:999px;font:600 13px/1 Cairo,"Segoe UI",system-ui,sans-serif}
 .oe-snd{bottom:max(16px,env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));width:44px;padding:0;border-radius:50%}
 .oe-snd .off{display:none}.oe-snd[aria-pressed="false"] .on{display:none}.oe-snd[aria-pressed="false"] .off{display:block}
+
+/* hero banner: the artwork carries empty dark bands above and below its panels; trim them (crop only, never stretch) so the banner sits tight between the navbar and the profile */
+.cover.cover-d{aspect-ratio:3.5/1}
+@media(max-width:640px){.cover.cover-d{aspect-ratio:3.5/1}}
