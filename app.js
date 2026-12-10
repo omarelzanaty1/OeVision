@@ -97,7 +97,7 @@ function briefFlow(d) {
   }
 function contactCore(d) {
     const items = SEC.socialLinks(G());
-    return `<div class="wrap"><h1 class="pt">${esc(P(d.title) || L("تواصل معي", "Contact"))}</h1>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 20px">${esc(P(d.desc))}</p>` : ""}${SEC.socHtml(items)}
+    return `<div class="wrap"><h1 class="pt">${esc(P(d.title) || L("تواصل معي", "Contact"))}</h1>${P(d.desc) ? `<p class="mu" style="margin:-8px 0 20px">${esc(P(d.desc))}</p>` : ""}${SEC.socHtml(items, L)}
     <form id="cf"><label>${L("الاسم", "Name")} <span class="req">*</span><input name="n" required></label><label>${L("البريد الإلكتروني", "Email")} <span class="req">*</span><input name="e" type="email" required></label><label>${L("موضوع الرسالة", "Subject")}<input name="s"></label><label>${L("تفاصيل الطلب", "Details")} <span class="req">*</span><textarea name="d" required></textarea></label><div id="cm" class="mu" role="status"></div><div><button class="btn">${L("إرسال", "Send")}</button></div></form></div>`;
   }
 
@@ -155,11 +155,28 @@ function setMeta(r, sub) {
   else if (T[r]) t = `${T[r]} — ${SITE_T}`;
   document.title = t; const m = document.querySelector('meta[name="description"]'); if (m) m.setAttribute("content", d);
 }
+/* Cinematic intro + 3D logo (oefx.js: the approved O.E logo animation).
+   The intro plays on every full page load. The same 3D logo then flies into the navbar brand mark and stays there
+   (drag it to turn it). One engine is mounted once on the static header, so route changes never touch it. */
+let OESESS = null;
+function navFx() {
+  if (OESESS || !window.OEFX) return;
+  const nav = document.querySelector("header.nav"), stage = nav && nav.querySelector(".logo3d");
+  if (!stage) return;
+  try {
+    document.documentElement.lang = lang;
+    let skip = false; try { skip = !!sessionStorage.getItem("oe_intro_seen"); } catch (e) {}   /* read-only bypass used by automated tests */
+    const cv = document.createElement("canvas"); cv.className = "oe-cv"; cv.setAttribute("aria-hidden", "true"); nav.appendChild(cv);
+    OESESS = OEFX.mountHome({ hero: nav, canvas: cv, stage, autoIntro: !skip });
+    window.__oefx = OESESS;
+  } catch (e) { nav.classList.add("no-gl"); }
+}
+document.addEventListener("click", e => { const b = e.target.closest('[data-oe="replay"]'); if (b && OESESS && OESESS.alive()) { e.preventDefault(); OESESS.replay(); } });
 function render() {
   if (!SITE_READY) return;
   const h = (location.hash || "#/home").slice(2).split("/"), r = h[0] || "home";
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  $("#lang").textContent = lang === "ar" ? "EN" : "AR";
+  $("#lang").textContent = lang === "ar" ? "EN" : "AR"; { const rp = document.querySelector("#replay [data-r]"); if (rp) rp.textContent = L("أعد تشغيل المقدمة", "Replay intro"); }
   const nav = [["home", "الرئيسية", "Home"], ["work", "الأعمال", "Work"], ["brief", "Project Brief", "Project Brief"], ["contact", "تواصل", "Contact"]];
   drawMenu(r, nav);
   if ((r === "work" || r === "home") && PSTATE === "idle") loadProjects().then(render);
@@ -357,6 +374,7 @@ sideEl.addEventListener("click", e => { if (e.target.closest("a,[data-act=logout
 document.addEventListener("keydown", e => { if (e.key === "Escape" && sideEl.classList.contains("open")) setSide(false); });
 window.addEventListener("hashchange", () => { setSide(false); render(); });
 $("#yr").textContent = new Date().getFullYear();
+navFx();
 Promise.race([loadSite(), new Promise(r => setTimeout(r, 2500))]).then(() => { SITE_READY = true; render(); });
 if (sb) { let first = true, prev = null; sb.auth.onAuthStateChange((ev, session) => { if (ev === "PASSWORD_RECOVERY") { RECOVERY = true; USER = session?.user || null; setTimeout(openRecovery, 0); return; } const id = session?.user?.id || null; if (!first && id === prev) return; first = false; prev = id; USER = session?.user || null; if (USER) applyPending(); render(); checkAdmin(); }); } else render();
 })();
